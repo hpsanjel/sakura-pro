@@ -145,16 +145,10 @@ export default function FinancialPage() {
       // Hide office-expenses tab from students
       if (tab === "office-expenses") {
         const canAccess = ['ADMIN', 'COUNSELOR'].includes(session?.user?.role || '')
-        console.log('Office Expenses tab access check:', {
-          userRole: session?.user?.role,
-          canAccess,
-          tab
-        })
         return canAccess
       }
       return true
     })
-    console.log('Available tabs:', availableTabs)
     return availableTabs
   }
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
@@ -316,174 +310,185 @@ export default function FinancialPage() {
   const isAdminOrCounselor = session?.user?.role === "ADMIN" || session?.user?.role === "COUNSELOR"
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center">
-              <DollarSign className="w-8 h-8 text-indigo-600 mr-3" />
-              <h1 className="text-2xl font-bold text-gray-900">Financial Management</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              {isAdminOrCounselor && (
-                <button
-                  onClick={handleCreateFee}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Fee
-                </button>
-              )}
-              {session?.user?.role === "ADMIN" && (
-                <button
-                  onClick={handleOpenSettings}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                >
-                  <Settings className="w-4 h-4" />
-                  Settings
-                </button>
-              )}
-              <Link
-                href="/financial/reports"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                Reports
-              </Link>
-            </div>
-          </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-3.5 sm:space-y-5">
+      {/* Minimalist Header Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+            Financials
+          </h1>
+          <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            {summary?.overview?.totalFeesCount || fees.length} fees
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {isAdminOrCounselor && (
+            <button
+              type="button"
+              onClick={handleCreateFee}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs hover:shadow-md active:scale-95 transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Fee</span>
+            </button>
+          )}
+          {session?.user?.role === "ADMIN" && (
+            <button
+              type="button"
+              onClick={handleOpenSettings}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-2 bg-white border border-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+              title="Financial Settings"
+              aria-label="Financial Settings"
+            >
+              <Settings className="w-4 h-4 text-gray-500" />
+              <span className="hidden sm:inline">Settings</span>
+            </button>
+          )}
+          {session?.user?.role === "ADMIN" && (
+            <Link
+              href="/reports"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-2 bg-white border border-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+              title="Financial Reports"
+              aria-label="Financial Reports"
+            >
+              <Download className="w-4 h-4 text-emerald-600" />
+              <span className="hidden sm:inline">Reports</span>
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-8">
-            {getAvailableTabs().map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === tab
-                    ? "border-indigo-500 text-indigo-600"
-                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                }`}
-              >
-                {tab === "office-expenses" ? "Office Expenses" : tab.charAt(0).toUpperCase() + tab.slice(1)}
-                {tab === "upcoming" && summary && summary.overview && summary.overview.upcomingPaymentsCount > 0 && (
-                  <span className="ml-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">
-                    {summary.overview.upcomingPaymentsCount}
-                  </span>
-                )}
-                {tab === "overdue" && summary && summary.overview && summary.overview.overduePaymentsCount > 0 && (
-                  <span className="ml-2 bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">
-                    {summary.overview.overduePaymentsCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Horizontal Scrollable Pill Tabs */}
+      <div className="bg-white border border-gray-200/80 rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        {getAvailableTabs().map((tab) => {
+          const isActive = activeTab === tab
+          const label =
+            tab === "office-expenses"
+              ? "Office Expenses"
+              : tab.charAt(0).toUpperCase() + tab.slice(1)
+          const badgeCount =
+            tab === "upcoming"
+              ? summary?.overview?.upcomingPaymentsCount || 0
+              : tab === "overdue"
+                ? summary?.overview?.overduePaymentsCount || 0
+                : 0
+
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                isActive
+                  ? "bg-indigo-600 text-white shadow-2xs"
+                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`}
+            >
+              <span>{label}</span>
+              {badgeCount > 0 && (
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                    isActive
+                      ? "bg-white text-indigo-600"
+                      : tab === "overdue"
+                        ? "bg-red-100 text-red-700"
+                        : "bg-amber-100 text-amber-700"
+                  }`}
+                >
+                  {badgeCount}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="space-y-4 sm:space-y-5">
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-            <div className="flex items-center">
-              <AlertCircle className="w-5 h-5 text-red-600 mr-2" />
-              <p className="text-red-800">{error}</p>
-            </div>
+          <div className="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-sm text-red-700">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         {/* Overview Tab */}
         {activeTab === "overview" && summary && (
-          <div className="space-y-6">
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <DollarSign className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Fees</p>
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(summary.overview.totalFees)}</p>
-                  </div>
+          <div className="space-y-4">
+            {/* Compact 2-Column Mobile KPI Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+              <div className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] sm:text-xs font-medium text-gray-500">Total Fees</span>
+                  <DollarSign className="w-4 h-4 text-blue-500" />
                 </div>
+                <p className="text-base sm:text-xl font-bold text-gray-900 truncate">
+                  {formatCurrency(summary.overview.totalFees)}
+                </p>
               </div>
-              
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="p-2 bg-green-100 rounded-lg">
-                    <CheckCircle className="w-6 h-6 text-green-600" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Paid</p>
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(summary.overview.totalPaid)}</p>
-                  </div>
+
+              <div className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] sm:text-xs font-medium text-gray-500">Total Paid</span>
+                  <CheckCircle className="w-4 h-4 text-emerald-500" />
                 </div>
+                <p className="text-base sm:text-xl font-bold text-emerald-600 truncate">
+                  {formatCurrency(summary.overview.totalPaid)}
+                </p>
               </div>
-              
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="p-2 bg-orange-100 rounded-lg">
-                    <AlertCircle className="w-6 h-6 text-orange-600" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Outstanding</p>
-                    <p className="text-2xl font-bold text-gray-900">{formatCurrency(summary.overview.totalOutstanding)}</p>
-                  </div>
+
+              <div className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] sm:text-xs font-medium text-gray-500">Outstanding</span>
+                  <AlertCircle className="w-4 h-4 text-orange-500" />
                 </div>
+                <p className="text-base sm:text-xl font-bold text-orange-600 truncate">
+                  {formatCurrency(summary.overview.totalOutstanding)}
+                </p>
               </div>
-              
-              {/* Office Expenses Card - Only for ADMIN and COUNSELOR */}
+
               {['ADMIN', 'COUNSELOR'].includes(session?.user?.role || '') && (
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center">
-                    <div className="p-2 bg-red-100 rounded-lg">
-                      <Receipt className="w-6 h-6 text-red-600" />
-                    </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">Office Expenses</p>
-                      <p className="text-2xl font-bold text-gray-900">{formatCurrency((summary.overview as any)?.totalExpenses || 0)}</p>
-                    </div>
+                <div className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[11px] sm:text-xs font-medium text-gray-500">Expenses</span>
+                    <Receipt className="w-4 h-4 text-rose-500" />
                   </div>
+                  <p className="text-base sm:text-xl font-bold text-gray-900 truncate">
+                    {formatCurrency((summary.overview as any)?.totalExpenses || 0)}
+                  </p>
                 </div>
               )}
-              
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="p-2 bg-purple-100 rounded-lg">
-                    <Users className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Number of Fees</p>
-                    <p className="text-2xl font-bold text-gray-900">{summary.overview.totalFeesCount}</p>
-                  </div>
+
+              <div className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4 col-span-2 lg:col-span-1">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] sm:text-xs font-medium text-gray-500">Fee Records</span>
+                  <Users className="w-4 h-4 text-purple-500" />
                 </div>
+                <p className="text-base sm:text-xl font-bold text-gray-900">
+                  {summary.overview.totalFeesCount}
+                </p>
               </div>
             </div>
 
-            {/* Charts Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Fees by Type */}
-              <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Fees by Type</h3>
-                <div className="space-y-3">
+            {/* Breakdown Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
+              <div className="bg-white rounded-xl border border-gray-200/80 p-4">
+                <h3 className="text-sm font-semibold text-gray-900 mb-3">Fees by Type</h3>
+                <div className="space-y-2.5">
                   {Object.entries(summary.feesByType).map(([type, data]) => {
                     const config = feeTypeConfig[type as keyof typeof feeTypeConfig]
                     const percentage = summary.overview.totalFees > 0 ? (data.totalAmount / summary.overview.totalFees) * 100 : 0
                     return (
-                      <div key={type} className="flex items-center justify-between">
-                        <div className="flex items-center">
-                          <div className={`w-3 h-3 rounded-full ${config.color} mr-2`}></div>
-                          <span className="text-sm font-medium text-gray-700">{config.label}</span>
+                      <div key={type} className="flex items-center justify-between text-xs sm:text-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${config?.color || "bg-gray-400"}`} />
+                          <span className="font-medium text-gray-700 truncate">{config?.label || type}</span>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-semibold text-gray-900">{formatCurrency(data.totalAmount)}</p>
-                          <p className="text-xs text-gray-500">{data.count} fees</p>
+                        <div className="text-right shrink-0">
+                          <span className="font-semibold text-gray-900">{formatCurrency(data.totalAmount)}</span>
+                          <span className="text-[11px] text-gray-400 ml-1.5">
+                            ({data.count} • {percentage.toFixed(0)}%)
+                          </span>
                         </div>
                       </div>
                     )
@@ -496,109 +501,168 @@ export default function FinancialPage() {
 
         {/* Fees Tab */}
         {activeTab === "fees" && (
-          <div className="space-y-6">
-            {/* Filters */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                    <input
-                      type="text"
-                      placeholder="Search fees..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
+          <div className="space-y-3.5">
+            {/* Compact Filters */}
+            <div className="bg-white border border-gray-200/80 rounded-xl p-2.5 sm:p-3">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <input
+                    type="text"
+                    placeholder="Search student or fee title..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full h-9 pl-9 pr-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
-                <select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">All Statuses</option>
-                  {Object.entries(paymentStatusConfig).map(([key, config]) => (
-                    <option key={key} value={key}>{config.label}</option>
-                  ))}
-                </select>
-                <select
-                  value={filterType}
-                  onChange={(e) => setFilterType(e.target.value)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">All Types</option>
-                  {Object.entries(feeTypeConfig).map(([key, config]) => (
-                    <option key={key} value={key}>{config.label}</option>
-                  ))}
-                </select>
+                <div className="grid grid-cols-2 sm:flex gap-2">
+                  <select
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                    className="h-9 px-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">All Statuses</option>
+                    {Object.entries(paymentStatusConfig).map(([key, config]) => (
+                      <option key={key} value={key}>{config.label}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                    className="h-9 px-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="">All Types</option>
+                    {Object.entries(feeTypeConfig).map(([key, config]) => (
+                      <option key={key} value={key}>{config.label}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
-            {/* Fees List */}
-            <div className="bg-white rounded-lg shadow overflow-hidden">
+            {/* Mobile Minimalist Fees List */}
+            <div className="md:hidden bg-white border border-gray-200/80 rounded-xl divide-y divide-gray-100 overflow-hidden">
+              {filteredFees.length === 0 ? (
+                <div className="p-6 text-center text-xs text-gray-500">No fees found</div>
+              ) : (
+                filteredFees.map((fee) => {
+                  const typeConfig = feeTypeConfig[fee.type as keyof typeof feeTypeConfig]
+                  const statusConfig = paymentStatusConfig[fee.status as keyof typeof paymentStatusConfig]
+                  return (
+                    <div key={fee.id} className="p-3 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-gray-900 truncate">{fee.title}</div>
+                          <div className="text-xs text-gray-500 truncate">
+                            {fee.student.name} • {typeConfig?.label || fee.type}
+                          </div>
+                        </div>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold text-white shrink-0 ${statusConfig.color}`}>
+                          {statusConfig.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-50">
+                        <div>
+                          <span className="font-semibold text-gray-900">{formatCurrency(fee.amount)}</span>
+                          <span className="text-gray-400 ml-1.5">
+                            (Paid {formatCurrency(fee.paidAmount)}) • Due {formatDate(fee.dueDate)}
+                          </span>
+                        </div>
+                        {isAdminOrCounselor && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleEditFee(fee)}
+                              className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"
+                              title="Edit Fee"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRecordPayment(fee)}
+                              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50"
+                              title="Record Payment"
+                            >
+                              <DollarSign className="w-3.5 h-3.5" />
+                            </button>
+                            {session?.user?.role === "ADMIN" && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFee(fee.id)}
+                                className="p-1.5 rounded-lg text-red-500 hover:bg-red-50"
+                                title="Delete Fee"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+
+            {/* Desktop Fees Table */}
+            <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Student
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Fee Details
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Amount
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Due Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-white divide-y divide-gray-100">
                     {filteredFees.map((fee) => {
                       const typeConfig = feeTypeConfig[fee.type as keyof typeof feeTypeConfig]
                       const statusConfig = paymentStatusConfig[fee.status as keyof typeof paymentStatusConfig]
                       const StatusIcon = statusConfig.icon
                       
                       return (
-                        <tr key={fee.id}>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{fee.student.name}</div>
-                              <div className="text-sm text-gray-500">{fee.student.email}</div>
-                            </div>
+                        <tr key={fee.id} className="hover:bg-gray-50/70">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">{fee.student.name}</div>
+                            <div className="text-xs text-gray-500">{fee.student.email}</div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{fee.title}</div>
-                              <div className="text-sm text-gray-500">{typeConfig.label}</div>
-                            </div>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">{fee.title}</div>
+                            <div className="text-xs text-gray-500">{typeConfig.label}</div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{formatCurrency(fee.amount)}</div>
-                              <div className="text-sm text-gray-500">Paid: {formatCurrency(fee.paidAmount)}</div>
-                            </div>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">{formatCurrency(fee.amount)}</div>
+                            <div className="text-xs text-gray-500">Paid: {formatCurrency(fee.paidAmount)}</div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <td className="px-4 py-3 whitespace-nowrap text-xs text-gray-500">
                             {formatDate(fee.dueDate)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} text-white`}>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} text-white`}>
                               <StatusIcon className="w-3 h-3 mr-1" />
                               {statusConfig.label}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <td className="px-4 py-3 whitespace-nowrap text-sm font-medium">
                             <div className="flex items-center space-x-2">
-                              <button className="text-indigo-600 hover:text-indigo-900">
+                              <button className="text-indigo-600 hover:text-indigo-900" title="View">
                                 <Eye className="w-4 h-4" />
                               </button>
                               {isAdminOrCounselor && (
@@ -606,6 +670,7 @@ export default function FinancialPage() {
                                   <button 
                                     onClick={() => handleEditFee(fee)}
                                     className="text-blue-600 hover:text-blue-900"
+                                    title="Edit Fee"
                                   >
                                     <Edit className="w-4 h-4" />
                                   </button>
@@ -620,6 +685,7 @@ export default function FinancialPage() {
                                     <button 
                                       onClick={() => handleDeleteFee(fee.id)}
                                       className="text-red-600 hover:text-red-900"
+                                      title="Delete Fee"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
@@ -653,10 +719,10 @@ export default function FinancialPage() {
                 {/* Group payments by student */}
                 {(() => {
                   const paymentsByStudent = payments.reduce((acc, payment) => {
-                    const studentName = payment.fee.student.name
+                    const studentName = payment.fee?.student?.name || "Unknown Student"
                     if (!acc[studentName]) {
                       acc[studentName] = {
-                        student: payment.fee.student,
+                        student: payment.fee?.student || { name: studentName, email: "" },
                         payments: []
                       }
                     }
@@ -671,7 +737,7 @@ export default function FinancialPage() {
                         <div className="flex items-center justify-between">
                           <div>
                             <h4 className="text-lg font-medium text-gray-900">{studentName}</h4>
-                            <p className="text-sm text-gray-600">{studentData.student.email || 'No email'}</p>
+                            <p className="text-sm text-gray-600">{studentData.student?.email || 'No email'}</p>
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Total Payments</p>
@@ -689,7 +755,7 @@ export default function FinancialPage() {
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
-                                  <h5 className="font-medium text-gray-900">{payment.fee.title}</h5>
+                                  <h5 className="font-medium text-gray-900">{payment.fee?.title || 'Payment'}</h5>
                                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                                     payment.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                                   }`}>
@@ -720,13 +786,13 @@ export default function FinancialPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
                                   <div>
                                     <p><strong>Amount:</strong> {formatCurrency(payment.amount)}</p>
-                                    <p><strong>Method:</strong> {payment.method.replace('_', ' ')}</p>
+                                    <p><strong>Method:</strong> {(payment.method || 'OTHER').replace(/_/g, ' ')}</p>
                                     <p><strong>Date:</strong> {formatDate(payment.paymentDate)}</p>
                                   </div>
                                   <div>
                                     <p><strong>Transaction ID:</strong> {payment.transactionId || 'N/A'}</p>
                                     <p><strong>Received By:</strong> {payment.receivedBy || 'System'}</p>
-                                    <p><strong>Fee Type:</strong> {payment.fee.type.replace('_', ' ')}</p>
+                                    <p><strong>Fee Type:</strong> {(payment.fee?.type || 'OTHER').replace(/_/g, ' ')}</p>
                                   </div>
                                 </div>
 

@@ -141,86 +141,74 @@ export default function SettingsPage() {
   }
 
   return (
-    <>
-      <style>{`
-        /* ── Layout for Sidebar ── */
-        .db-main    { margin-left: 260px; min-height: calc(100vh - 64px); }
-        .db-inner   { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
-      `}</style>
-      
-      <div style={{ display: "flex" }}>
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div>
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          Manage your consultancy settings, users, and system preferences
+        </p>
+      </div>
 
-        <main className="db-main">
-          <div className="db-inner">
-            {/* Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-              <p className="mt-2 text-gray-600">
-                Manage your consultancy settings, users, and system preferences
-              </p>
-            </div>
+      {/* Alerts */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-sm">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div className="bg-green-50 border border-green-200 text-green-700 px-3.5 py-2.5 rounded-xl text-sm">
+          {success}
+        </div>
+      )}
 
-            {/* Alerts */}
-            {error && (
-              <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                {error}
-              </div>
-            )}
-            {success && (
-              <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-                {success}
-              </div>
-            )}
-
-            {/* Tabs */}
-            <div className="border-b border-gray-200 mb-8">
-              <nav className="-mb-px flex space-x-6 overflow-x-auto">
-                <button
-                  onClick={() => setActiveTab("profile")}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                    activeTab === "profile"
-                      ? "border-indigo-500 text-indigo-600"
-                      : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                  }`}
-                >
-                  Profile
-                </button>
-                {session?.user.role === "ADMIN" && (
-                  <>
-                    <button
-                      onClick={() => setActiveTab("consultancy")}
-                      className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                        activeTab === "consultancy"
-                          ? "border-indigo-500 text-indigo-600"
-                          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                      }`}
-                    >
-                      Consultancy
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("users")}
-                      className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                        activeTab === "users"
-                          ? "border-indigo-500 text-indigo-600"
-                          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                      }`}
-                    >
-                      Users
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("system")}
-                      className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
-                        activeTab === "system"
-                          ? "border-indigo-500 text-indigo-600"
-                          : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                      }`}
-                    >
-                      System
-                    </button>
-                  </>
-                )}
-              </nav>
-            </div>
+      {/* Pill Tabs */}
+      <div className="bg-white border border-gray-200/80 rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <button
+          onClick={() => setActiveTab("profile")}
+          className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+            activeTab === "profile"
+              ? "bg-indigo-600 text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Profile
+        </button>
+        {session?.user.role === "ADMIN" && (
+          <>
+            <button
+              onClick={() => setActiveTab("consultancy")}
+              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                activeTab === "consultancy"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              Consultancy
+            </button>
+            <button
+              onClick={() => setActiveTab("users")}
+              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                activeTab === "users"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              Users
+            </button>
+            <button
+              onClick={() => setActiveTab("system")}
+              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+                activeTab === "system"
+                  ? "bg-indigo-600 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              System
+            </button>
+          </>
+        )}
+      </div>
 
             {/* Profile Settings */}
             {activeTab === "profile" && (
@@ -591,9 +579,6 @@ export default function SettingsPage() {
                 )}
               </div>
             )}
-          </div>
-        </main>
-      </div>
-    </>
+    </div>
   )
 }

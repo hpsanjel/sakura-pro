@@ -41,7 +41,6 @@ async function initializeTemplates() {
     const consultancy = await prisma.consultancy.findFirst();
     
     if (!consultancy) {
-      console.log('No consultancy found. Please create a consultancy first.');
       return;
     }
 
@@ -51,7 +50,6 @@ async function initializeTemplates() {
     });
 
     if (existingTemplates > 0) {
-      console.log(`Templates already exist (${existingTemplates} found). Skipping initialization.`);
       return;
     }
 
@@ -65,16 +63,13 @@ async function initializeTemplates() {
       })),
     });
 
-    console.log(`✅ Successfully created ${templates.count} expense templates for consultancy: ${consultancy.id}`);
     
     // Verify templates were created
     const createdTemplates = await prisma.officeExpenseTemplate.findMany({
       where: { consultancyId: consultancy.id }
     });
     
-    console.log(`📋 Template verification: ${createdTemplates.length} templates found`);
     createdTemplates.forEach((template, index) => {
-      console.log(`${index + 1}. ${template.title} - ${template.category} - $${template.suggestedAmount || 0}`);
     });
 
   } catch (error) {

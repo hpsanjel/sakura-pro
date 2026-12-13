@@ -664,9 +664,6 @@ const TODO_TEMPLATES = [
 
 // This script will be used to seed the database via API calls
 // For now, let's just export the data to be used by the API
-console.log("📋 Todo Categories and Templates ready for seeding");
-console.log(`Categories: ${TODO_CATEGORIES.length}`);
-console.log(`Templates: ${TODO_TEMPLATES.length}`);
 
 module.exports = {
   TODO_CATEGORIES,

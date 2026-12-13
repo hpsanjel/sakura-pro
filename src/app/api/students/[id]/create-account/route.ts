@@ -68,7 +68,6 @@ export async function POST(
 
     // Log the automatic visa status change for audit purposes
     if (student.visaStatus === 'NEW_LEAD') {
-      console.log(`Student ${student.name} (${student.id}) visa status automatically updated from NEW_LEAD to DOCS_PENDING when login account was created`)
     }
 
     // Generate a persisted setup token for the password-setup link
@@ -111,7 +110,6 @@ export async function POST(
         phone: consultancy.phone || undefined,
         address: consultancy.address || undefined,
       } : undefined)
-      console.log("Welcome email sent successfully to:", student.email)
     } catch (emailError) {
       console.error("Failed to send welcome email:", emailError)
       // Continue even if email fails - account is still created

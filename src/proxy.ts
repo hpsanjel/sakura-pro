@@ -53,7 +53,19 @@ export async function proxy(req: NextRequest) {
   if (!token) {
     const signInUrl = new URL("/auth/signin", req.url)
     signInUrl.searchParams.set("callbackUrl", pathname)
-    return NextResponse.redirect(signInUrl)
+    const response = NextResponse.redirect(signInUrl)
+    // Clear stale/undecryptable session cookies so NextAuth does not keep failing JWE decryption
+    for (const cookie of req.cookies.getAll()) {
+      if (
+        cookie.name === "next-auth.session-token" ||
+        cookie.name.startsWith("next-auth.session-token.") ||
+        cookie.name === "__Secure-next-auth.session-token" ||
+        cookie.name.startsWith("__Secure-next-auth.session-token.")
+      ) {
+        response.cookies.delete(cookie.name)
+      }
+    }
+    return response
   }
 
   const restriction = ROLE_RESTRICTED_PREFIXES.find(({ prefix }) =>

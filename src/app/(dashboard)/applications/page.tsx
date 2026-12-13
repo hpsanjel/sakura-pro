@@ -182,13 +182,10 @@ export default function ApplicationsPage() {
 
   const fetchStudentsAndSchools = async () => {
     try {
-      console.log("Fetching students and schools for bulk apply...")
       // Fetch all students in consultancy (not just DOCS_VERIFIED) and include all years
       const studentsResponse = await fetch("/api/students?includeAllYears=true")
       if (studentsResponse.ok) {
         const studentsData = await studentsResponse.json()
-        console.log("Students fetched:", studentsData?.length || 0)
-        console.log("Student data:", studentsData)
         setStudents(studentsData || [])
       } else {
         console.error("Failed to fetch students:", studentsResponse.status)
@@ -200,8 +197,6 @@ export default function ApplicationsPage() {
       const schoolsResponse = await fetch("/api/schools?isPartner=true")
       if (schoolsResponse.ok) {
         const schoolsData = await schoolsResponse.json()
-        console.log("Schools fetched:", schoolsData?.length || 0)
-        console.log("Schools data:", schoolsData)
         setPartnerSchools(schoolsData || [])
       } else {
         console.error("Failed to fetch schools:", schoolsResponse.status)
@@ -346,16 +341,9 @@ export default function ApplicationsPage() {
   })
 
   // Debug logging
-  console.log("Total students:", students.length)
-  console.log("Filtered students:", filteredStudents.length)
-  console.log("Search term:", searchTerm)
-  console.log("Visa filter:", studentVisaFilter)
-  console.log("Partner schools:", partnerSchools.length)
   if (students.length > 0) {
-    console.log("Students:", students.map(s => ({ name: s.name, visaStatus: s.visaStatus })))
   }
   if (partnerSchools.length > 0) {
-    console.log("Partner schools:", partnerSchools.map(s => ({ name: s.name, isPartner: s.isPartner })))
   }
 
   if (status === "loading" || loading) {
@@ -367,62 +355,59 @@ export default function ApplicationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">School Applications</h1>
-                <p className="mt-2 text-gray-600">
-                  {isStudent 
-                    ? "Track your school application status and progress"
-                    : "Track and manage student applications to partner schools"
-                  }
-                </p>
-              </div>
-              {isAdmin && (
-                <Link
-                  href="/schools/add"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Partner School
-                </Link>
-              )}
-            </div>
-          </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+            School Applications
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+            {isStudent 
+              ? "Track your school application status and progress"
+              : "Track and manage student applications to partner schools"
+            }
+          </p>
+        </div>
+        {isAdmin && (
+          <Link
+            href="/schools/add"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden xs:inline">Add School</span>
+            <span className="xs:hidden">School</span>
+          </Link>
+        )}
+      </div>
 
-          {/* Tabs */}
-          {isAdminOrCounselor && (
-            <div className="mb-6 border-b border-gray-200">
-              <nav className="-mb-px flex space-x-8">
-                <button
-                  onClick={() => setActiveTab("applications")}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === "applications"
-                      ? "border-indigo-500 text-indigo-600"
-                      : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                  }`}
-                >
-                  <FileText className="w-4 h-4 inline mr-2" />
-                  View Applications
-                </button>
-                <button
-                  onClick={() => setActiveTab("bulk")}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === "bulk"
-                      ? "border-indigo-500 text-indigo-600"
-                      : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                  }`}
-                >
-                  <Users className="w-4 h-4 inline mr-2" />
-                  Bulk Apply
-                </button>
-              </nav>
-            </div>
-          )}
+      {/* Tabs */}
+      {isAdminOrCounselor && (
+        <div className="bg-white border border-gray-200/80 rounded-xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button
+            onClick={() => setActiveTab("applications")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === "applications"
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            View Applications
+          </button>
+          <button
+            onClick={() => setActiveTab("bulk")}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === "bulk"
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            Bulk Apply
+          </button>
+        </div>
+      )}
 
           {/* Student Welcome Message */}
           {isStudent && applications.length === 0 && (
@@ -452,13 +437,13 @@ export default function ApplicationsPage() {
             <>
               {/* Search and Filters - Only for Admin/Counselor */}
               {isAdminOrCounselor && (
-                <div className="flex gap-4 mb-6 flex-wrap">
-                  <div className="flex-1 min-w-[300px]">
+                <div className="flex flex-col sm:flex-row gap-2.5 mb-4">
+                  <div className="flex-1 min-w-0">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <input
                         type="text"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full h-9 pl-9 pr-3 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         placeholder="Search by student name, school, or passport..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -467,7 +452,7 @@ export default function ApplicationsPage() {
                   </div>
                   
                   <select 
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     value={filterStatus} 
                     onChange={(e) => setFilterStatus(e.target.value)}
                   >
@@ -624,14 +609,14 @@ export default function ApplicationsPage() {
           {activeTab === "bulk" && isAdminOrCounselor && (
             <>
               {/* Search */}
-              <div className="mb-6">
-                <div className="flex gap-4 flex-wrap">
-                  <div className="flex-1 min-w-[300px]">
+              <div className="mb-4">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <div className="flex-1 min-w-0">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <input
                         type="text"
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full h-9 pl-9 pr-3 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         placeholder="Search students by name or passport..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -640,7 +625,7 @@ export default function ApplicationsPage() {
                   </div>
                   
                   <select 
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     value={studentVisaFilter} 
                     onChange={(e) => setStudentVisaFilter(e.target.value)}
                   >
@@ -775,8 +760,6 @@ export default function ApplicationsPage() {
               })}
             </div>
           </div>
-        </div>
-      </div>
 
       {/* Bulk Apply Modal */}
       {showBulkApplyModal && (

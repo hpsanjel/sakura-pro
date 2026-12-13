@@ -200,9 +200,9 @@ export default function AddStudentPage() {
           </Link>
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Add New Student</h1>
-          <p className="text-gray-600">
-            Enter information for Nepali student applying to study in Japan 🇯🇵
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mb-1">Add New Student</h1>
+          <p className="text-xs sm:text-sm text-gray-500">
+            Enter information for Nepali student applying to study in Japan
           </p>
         </div>
       </div>

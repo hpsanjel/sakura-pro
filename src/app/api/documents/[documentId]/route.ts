@@ -80,14 +80,12 @@ export async function PATCH(
       data: updateData
     })
 
-    console.log(`Document ${documentId} ${action}d by ${user.email} for student ${document.student.name}`)
 
     // Trigger workflow events
     try {
       const workflowEngine = getWorkflowEngine(prisma)
       
       if (action === 'verify') {
-        console.log('Triggering DOCUMENT_VERIFIED event')
         await workflowEngine.triggerEvent('DOCUMENT_VERIFIED', {
           consultancyId: user.consultancyId,
           studentId: document.studentId,
@@ -97,7 +95,6 @@ export async function PATCH(
           verifiedAt: new Date()
         })
       } else if (action === 'reject') {
-        console.log('Triggering DOCUMENT_REJECTED event')
         await workflowEngine.triggerEvent('DOCUMENT_REJECTED', {
           consultancyId: user.consultancyId,
           studentId: document.studentId,

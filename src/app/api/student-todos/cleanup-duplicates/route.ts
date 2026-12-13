@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Consultancy ID not found" }, { status: 400 })
     }
 
-    console.log("🧹 Starting cleanup of duplicate todo categories...")
 
     // Get all categories for this consultancy
     const allCategories = await prisma.todoCategory.findMany({
@@ -50,7 +49,6 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    console.log(`📊 Found ${allCategories.length} total categories`)
 
     // Group categories by name
     const categoriesByName = allCategories.reduce((groups: Record<string, any[]>, category) => {
@@ -67,10 +65,8 @@ export async function POST(request: NextRequest) {
 
     // Process each category name group
     for (const [categoryName, categories] of Object.entries(categoriesByName)) {
-      console.log(`\n🔍 Processing category: "${categoryName}" (${(categories as any[]).length} duplicates)`)
       
       if ((categories as any[]).length === 1) {
-        console.log(`✅ Only one instance of "${categoryName}" - keeping it`)
         continue
       }
 
@@ -80,8 +76,6 @@ export async function POST(request: NextRequest) {
       // Keep the first (oldest) category, delete the rest
       const [keepCategory, ...deleteCategories] = categories as any[]
       
-      console.log(`📌 Keeping: ${keepCategory.id} (created ${keepCategory.createdAt})`)
-      console.log(`🗑️  Deleting: ${deleteCategories.map(c => `${c.id} (${c._count.todos} todos, ${c._count.templates} templates)`).join(', ')}`)
 
       // Update todos and templates to point to the kept category before deleting duplicates
       for (const deleteCategory of deleteCategories) {
@@ -96,7 +90,6 @@ export async function POST(request: NextRequest) {
             }
           })
           updatedTodosCount += deleteCategory._count.todos
-          console.log(`   📝 Updated ${deleteCategory._count.todos} todos to point to kept category`)
         }
 
         // Update templates
@@ -110,7 +103,6 @@ export async function POST(request: NextRequest) {
             }
           })
           updatedTemplatesCount += deleteCategory._count.templates
-          console.log(`   📋 Updated ${deleteCategory._count.templates} templates to point to kept category`)
         }
 
         // Delete the duplicate category
@@ -120,7 +112,6 @@ export async function POST(request: NextRequest) {
           }
         })
         deletedCount++
-        console.log(`   🗑️  Deleted category ${deleteCategory.id}`)
       }
     }
 
@@ -144,12 +135,6 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    console.log(`\n🎉 Cleanup completed!`)
-    console.log(`📊 Results:`)
-    console.log(`   - Deleted ${deletedCount} duplicate categories`)
-    console.log(`   - Updated ${updatedTodosCount} todos`)
-    console.log(`   - Updated ${updatedTemplatesCount} templates`)
-    console.log(`   - Final category count: ${finalCategories.length}`)
 
     return NextResponse.json({
       success: true,

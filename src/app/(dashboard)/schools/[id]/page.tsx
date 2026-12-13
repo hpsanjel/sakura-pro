@@ -143,76 +143,68 @@ export default function SchoolDetailPage() {
   }
 
   return (
-    <>
-      
-      <div className="flex">
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Top Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          href="/schools"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Partner Schools</span>
+        </Link>
 
-        <main className="flex-1 bg-gradient-to-br from-indigo-500 to-purple-600 min-h-[calc(100vh-64px)]">
-          <div className="max-w-7xl mx-auto px-6 py-8">
-            {/* Back Navigation */}
-            <div className="mb-6">
-              <Link
-                href="/schools"
-                className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Schools
-              </Link>
-            </div>
+        {session?.user.role === "ADMIN" && (
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Link
+              href={`/schools/${school.id}/edit`}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50"
+            >
+              <Edit className="w-3.5 h-3.5 text-gray-500" />
+              <span>Edit</span>
+            </Link>
+            <button
+              onClick={handleDelete}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg hover:bg-red-100"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-            {/* Header Section */}
-            <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8 border border-white/20 shadow-xl">
-              <div className="flex items-start justify-between">
-                <div className="flex items-start gap-6">
-                  <div className="w-20 h-20 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0">
-                    <Building className="w-10 h-10" />
-                  </div>
-                  <div>
-                    <h1 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-white to-gray-100 bg-clip-text text-transparent">
-                      {school.name}
-                    </h1>
-                    <div className="flex items-center gap-6 text-white/80 mb-4">
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4" />
-                        <span>{school._count.applications} applications</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
-                        <span>Added {new Date(school.createdAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                    {session?.user.role === "ADMIN" && (
-                      <div className="flex items-center gap-3">
-                        <Link
-                          href={`/schools/${school.id}/edit`}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-xl hover:bg-white/30 transition-all"
-                        >
-                          <Edit className="w-4 h-4" />
-                          Edit School
-                        </Link>
-                        <button
-                          onClick={handleDelete}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 backdrop-blur-sm text-red-200 rounded-xl hover:bg-red-500/30 transition-all"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          Delete
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* Minimalist School Header Card */}
+      <div className="bg-white border border-gray-200/90 rounded-xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
+        <div className="w-11 h-11 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white shrink-0">
+          <Building className="w-5 h-5 sm:w-7 sm:h-7" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-base sm:text-xl font-bold text-gray-900 truncate">
+            {school.name}
+          </h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-1">
+            <span className="inline-flex items-center gap-1">
+              <Users className="w-3.5 h-3.5 text-gray-400" />
+              {school._count.applications} applications
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-gray-400" />
+              Added {new Date(school.createdAt).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+      </div>
 
-            {/* School Information */}
-            <div className="bg-white/95 backdrop-blur-lg border border-white/20 rounded-xl overflow-hidden mb-8">
-              <div className="px-8 py-6 border-b border-gray-100 bg-gray-50/50">
-                <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                  <Building className="w-5 h-5 text-indigo-600" />
-                  School Information
-                </h2>
-              </div>
-              <div className="p-8">
+      {/* School Information */}
+      <div className="bg-white border border-gray-200/90 rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/60">
+          <h2 className="text-sm sm:text-base font-semibold text-gray-900 flex items-center gap-2">
+            <Building className="w-4 h-4 text-indigo-600" />
+            School Information
+          </h2>
+        </div>
+        <div className="p-4 sm:p-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-6">
                     <div>
@@ -335,9 +327,6 @@ export default function SchoolDetailPage() {
                 )}
               </div>
             </div>
-          </div>
-        </main>
-      </div>
-    </>
+    </div>
   )
 }

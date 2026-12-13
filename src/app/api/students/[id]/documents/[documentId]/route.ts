@@ -176,7 +176,6 @@ export async function PUT(
       })
     }
 
-    console.log("Updating document with data:", updateData)
     
     const document = await prisma.document.update({
       where: { id: documentId },

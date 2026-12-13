@@ -70,7 +70,6 @@ export default function AddSchoolPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    console.log("Form data being submitted:", formData)
     
     if (!validateForm()) return
 
@@ -87,17 +86,13 @@ export default function AddSchoolPage() {
         body: JSON.stringify(formData),
       })
 
-      console.log("Response status:", response.status)
-      console.log("Response headers:", response.headers)
 
       if (!response.ok) {
         const errorData = await response.json()
-        console.log("Error response:", errorData)
         throw new Error(errorData.error || "Failed to add school")
       }
 
       const successData = await response.json()
-      console.log("Success response:", successData)
       setSuccess("School added successfully!")
       setTimeout(() => {
         router.push("/schools")
@@ -126,34 +121,20 @@ export default function AddSchoolPage() {
   }
 
   return (
-    <>
-      <style>{`
-        /* ── Layout for Sidebar ── */
-        .db-main    { margin-left: 260px; min-height: calc(100vh - 64px); }
-        .db-inner   { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
-      `}</style>
-      
-      <div style={{ display: "flex" }}>
-
-        <main className="db-main">
-          <div className="db-inner" style={{ maxWidth: "800px" }}>
-            {/* Header */}
-            <div className="mb-8">
-              <div className="flex items-center">
-                <Link
-                  href="/schools"
-                  className="text-gray-600 hover:text-gray-700 mr-4"
-                >
-                  ← Back to Schools
-                </Link>
-                <div>
-                  <h1 className="text-3xl font-bold text-gray-900">Add Partner School</h1>
-                  <p className="mt-2 text-gray-600">
-                    Add a new partner school to your consultancy
-                  </p>
-                </div>
-              </div>
-            </div>
+    <div className="max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div>
+        <Link
+          href="/schools"
+          className="inline-flex items-center text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 mb-2"
+        >
+          ← Back to Schools
+        </Link>
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Add Partner School</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          Add a new partner school to your consultancy
+        </p>
+      </div>
 
             {/* Alerts */}
             {submitError && (
@@ -263,9 +244,6 @@ export default function AddSchoolPage() {
                 </div>
               </form>
             </div>
-          </div>
-        </main>
-      </div>
-    </>
+    </div>
   )
 }

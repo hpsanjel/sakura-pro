@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter, useParams } from "next/navigation"
 import Link from "next/link"
-import { User, Phone, MapPin, GraduationCap, BookOpen, Calendar, FileText, Users, School, Clock, CheckCircle, AlertCircle, Settings, Mail, Shield, TrendingUp, Activity, CreditCard, Building, Book } from "lucide-react"
+import { User, MapPin, FileText, Users, School, AlertCircle, Mail, Shield, CreditCard, Book, ArrowLeft, Edit } from "lucide-react"
 
 interface JapaneseClass {
   id: string
@@ -121,6 +121,7 @@ export default function StudentViewPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [showAccountModal, setShowAccountModal] = useState(false)
+  const [activeSection, setActiveSection] = useState<"all" | "info" | "documents" | "applications" | "sponsors">("all")
   const [accountFormData, setAccountFormData] = useState({
     email: "",
     password: "",
@@ -251,281 +252,369 @@ export default function StudentViewPage() {
     return null
   }
 
+  const verifiedDocsCount = student.documents.filter((doc) => doc.status === "VERIFIED").length
+  const visaLabel = VISA_STAGES.find((stage) => stage.key === student.visaStatus)?.label || student.visaStatus
+
   return (
-    <div className="p-6">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-lg">
-              <User className="w-10 h-10 text-purple-600" />
-            </div>
-            <div>
-              <Link
-                href="/students"
-                className="inline-flex items-center text-purple-100 hover:text-white mb-4 transition-colors"
-              >
-                ← Back to Students
-              </Link>
-              <h1 className="text-4xl font-bold text-white mb-2">{student.name}</h1>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-purple-100">
-                <span className="flex items-center gap-1">
-                  <Book className="w-4 h-4" />
-                  {student.passportNumber}
-                </span>
-                {student.email && (
-                  <span className="flex items-center gap-1">
-                    <Mail className="w-4 h-4" />
-                    {student.email}
-                  </span>
-                )}
-              </div>
-            </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-3.5 sm:space-y-5">
+      {/* Minimalist Top Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          href="/students"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Students</span>
+        </Link>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Link
+            href={`/students/${student.id}/edit`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50"
+          >
+            <Edit className="w-3.5 h-3.5 text-gray-500" />
+            <span>Edit</span>
+          </Link>
+          <Link
+            href={`/students/${student.id}/documents`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50"
+          >
+            <FileText className="w-3.5 h-3.5 text-indigo-500" />
+            <span>Docs</span>
+          </Link>
+          {student.hasLoginAccess ? (
+            <button
+              type="button"
+              onClick={handleRevokeAccess}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-lg hover:bg-red-100"
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">Revoke Access</span>
+              <span className="xs:hidden">Revoke</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowAccountModal(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 text-white text-xs font-medium rounded-lg hover:bg-emerald-700"
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">Create Account</span>
+              <span className="xs:hidden">Account</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Minimalist Profile Header Card */}
+      <div className="bg-white border border-gray-200/90 rounded-xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
+        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-base sm:text-xl shrink-0">
+          {student.name.charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-base sm:text-xl font-bold text-gray-900 truncate">
+              {student.name}
+            </h1>
+            <span
+              className={`inline-flex px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold ${
+                visaStatusColors[student.visaStatus] || "bg-gray-100 text-gray-800"
+              }`}
+            >
+              {visaLabel}
+            </span>
           </div>
-          
-          {/* Account Actions */}
-          <div className="flex items-center gap-3">
-            {student.hasLoginAccess ? (
-              <button
-                onClick={handleRevokeAccess}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
-              >
-                <Shield className="w-4 h-4" />
-                Revoke Access
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowAccountModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
-              >
-                <Shield className="w-4 h-4" />
-                Create Account
-              </button>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-1">
+            <span className="inline-flex items-center gap-1">
+              <Book className="w-3.5 h-3.5 text-gray-400" />
+              {student.passportNumber}
+            </span>
+            {student.email && (
+              <span className="inline-flex items-center gap-1 truncate">
+                <Mail className="w-3.5 h-3.5 text-gray-400" />
+                {student.email}
+              </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <FileText className="w-8 h-8 text-blue-500" />
-            <span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold ${visaStatusColors[student.visaStatus] || 'bg-gray-100 text-gray-800'}`}>
-              {VISA_STAGES.find(stage => stage.key === student.visaStatus)?.label || student.visaStatus}
-            </span>
+      {/* Compact 2x2 / 4-Col KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Visa Stage</span>
+            <FileText className="w-4 h-4 text-blue-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Visa Status</h3>
-          <p className="text-gray-600 text-sm">Current application stage</p>
+          <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">{visaLabel}</p>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <FileText className="w-8 h-8 text-green-500" />
-            <span className="text-2xl font-bold text-gray-900">
-              {student.documents.filter(doc => doc.status === 'VERIFIED').length}/{student.documents.length}
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Documents</span>
+            <FileText className="w-4 h-4 text-emerald-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Documents</h3>
-          <p className="text-gray-600 text-sm">Verified documents</p>
+          <p className="text-base sm:text-xl font-bold text-gray-900">
+            {verifiedDocsCount}/{student.documents.length}
+          </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <School className="w-8 h-8 text-purple-500" />
-            <span className="text-2xl font-bold text-gray-900">
-              {student.applications.length}
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Applications</span>
+            <School className="w-4 h-4 text-purple-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Applications</h3>
-          <p className="text-gray-600 text-sm">School applications</p>
+          <p className="text-base sm:text-xl font-bold text-gray-900">
+            {student.applications.length}
+          </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <Users className="w-8 h-8 text-orange-500" />
-            <span className="text-2xl font-bold text-gray-900">
-              {student.sponsors.length}
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Sponsors</span>
+            <Users className="w-4 h-4 text-orange-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Sponsors</h3>
-          <p className="text-gray-600 text-sm">Financial sponsors</p>
+          <p className="text-base sm:text-xl font-bold text-gray-900">
+            {student.sponsors.length}
+          </p>
         </div>
       </div>
 
+      {/* Mobile Section Filter Pills */}
+      <div className="lg:hidden bg-white border border-gray-200/80 rounded-xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        {[
+          { key: "all", label: "All" },
+          { key: "info", label: "Profile" },
+          { key: "documents", label: `Documents (${student.documents.length})` },
+          { key: "applications", label: `Schools (${student.applications.length})` },
+          ...(student.sponsors.length > 0
+            ? [{ key: "sponsors", label: `Sponsors (${student.sponsors.length})` }]
+            : []),
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() =>
+              setActiveSection(
+                tab.key as "all" | "info" | "documents" | "applications" | "sponsors"
+              )
+            }
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+              activeSection === tab.key
+                ? "bg-indigo-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Personal Information */}
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <User className="w-5 h-5" />
-              Personal Information
-            </h2>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">Full Name</label>
-                <p className="text-gray-900">{student.name}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Passport Number</label>
-                <p className="text-gray-900">{student.passportNumber}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Date of Birth</label>
-                <p className="text-gray-900">{new Date(student.dateOfBirth).toLocaleDateString()}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Phone</label>
-                <p className="text-gray-900">{student.phone}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Email</label>
-                <p className="text-gray-900">{student.email || 'Not provided'}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Address</label>
-                <p className="text-gray-900">{student.address}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Education</label>
-                <p className="text-gray-900">{student.education}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Japanese Level</label>
-                <p className="text-gray-900">{student.japaneseLanguageLevel}</p>
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium text-gray-500">Intake</label>
-                <p className="text-gray-900">{student.intake}</p>
-              </div>
-              
-              {student.category && (
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        {/* Left Column: Personal Info & Sponsors */}
+        <div className="lg:col-span-1 space-y-4">
+          {(activeSection === "all" || activeSection === "info") && (
+            <div className="bg-white rounded-xl border border-gray-200/90 p-3.5 sm:p-5">
+              <h2 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <User className="w-4 h-4 text-indigo-600" />
+                Personal Information
+              </h2>
+
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs sm:text-sm">
+                <div className="col-span-2">
+                  <span className="text-[11px] font-medium text-gray-400 block">Full Name</span>
+                  <span className="text-gray-900 font-medium">{student.name}</span>
+                </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Category</label>
-                  <p className="text-gray-900">{student.category}</p>
+                  <span className="text-[11px] font-medium text-gray-400 block">Passport</span>
+                  <span className="text-gray-900">{student.passportNumber}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-medium text-gray-400 block">Date of Birth</span>
+                  <span className="text-gray-900">
+                    {new Date(student.dateOfBirth).toLocaleDateString()}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-medium text-gray-400 block">Phone</span>
+                  <span className="text-gray-900">{student.phone}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-medium text-gray-400 block">JLPT Level</span>
+                  <span className="text-gray-900">{student.japaneseLanguageLevel}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-medium text-gray-400 block">Intake</span>
+                  <span className="text-gray-900">{student.intake}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-medium text-gray-400 block">Education</span>
+                  <span className="text-gray-900">{student.education}</span>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-[11px] font-medium text-gray-400 block">Email</span>
+                  <span className="text-gray-900 break-all">{student.email || "Not provided"}</span>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-[11px] font-medium text-gray-400 block">Address</span>
+                  <span className="text-gray-900">{student.address}</span>
+                </div>
+                {student.category && (
+                  <div className="col-span-2">
+                    <span className="text-[11px] font-medium text-gray-400 block">Category</span>
+                    <span className="text-gray-900">{student.category}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {student.sponsors.length > 0 &&
+            (activeSection === "all" || activeSection === "sponsors") && (
+              <div className="bg-white rounded-xl border border-gray-200/90 p-3.5 sm:p-5">
+                <h2 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-indigo-600" />
+                  Sponsors ({student.sponsors.length})
+                </h2>
+
+                <div className="space-y-2.5">
+                  {student.sponsors.map((sponsor) => (
+                    <div
+                      key={sponsor.id}
+                      className="border-l-2 border-indigo-500 pl-3 py-0.5 text-xs sm:text-sm"
+                    >
+                      <div className="font-semibold text-gray-900">
+                        {sponsor.name}{" "}
+                        <span className="text-gray-500 font-normal">({sponsor.relation})</span>
+                      </div>
+                      {(sponsor.income || sponsor.bankBalance) && (
+                        <div className="text-xs text-gray-500 mt-0.5">
+                          {sponsor.income && `Income: ${sponsor.income}`}
+                          {sponsor.income && sponsor.bankBalance && " • "}
+                          {sponsor.bankBalance && `Balance: ${sponsor.bankBalance}`}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+        </div>
+
+        {/* Right Column: Documents & Applications */}
+        <div className="lg:col-span-2 space-y-4">
+          {(activeSection === "all" || activeSection === "documents") && (
+            <div className="bg-white rounded-xl border border-gray-200/90 p-3.5 sm:p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-sm sm:text-base font-bold text-gray-900 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-indigo-600" />
+                  Documents ({verifiedDocsCount}/{student.documents.length})
+                </h2>
+                <Link
+                  href={`/students/${student.id}/documents`}
+                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                >
+                  Manage →
+                </Link>
+              </div>
+
+              {student.documents.length === 0 ? (
+                <p className="text-xs text-gray-500 py-3">No documents recorded.</p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {student.documents.map((document) => (
+                    <div
+                      key={document.id}
+                      className="border border-gray-200/80 rounded-lg px-3 py-2.5 bg-gray-50/50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-medium text-gray-900 truncate">
+                          {document.type}
+                        </span>
+                        <span
+                          className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                            document.status === "VERIFIED"
+                              ? "bg-green-100 text-green-800"
+                              : document.status === "UPLOADED"
+                                ? "bg-blue-100 text-blue-800"
+                                : document.status === "REJECTED"
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-gray-100 text-gray-700"
+                          }`}
+                        >
+                          {document.status}
+                        </span>
+                      </div>
+
+                      {document.fileName && (
+                        <p className="text-[11px] text-gray-500 truncate mt-1">
+                          {document.fileName}
+                        </p>
+                      )}
+                      {document.notes && (
+                        <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-2">
+                          {document.notes}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-          </div>
-
-          {/* Sponsors */}
-          {student.sponsors.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                <CreditCard className="w-5 h-5" />
-                Sponsors
-              </h2>
-              
-              <div className="space-y-4">
-                {student.sponsors.map((sponsor) => (
-                  <div key={sponsor.id} className="border-l-4 border-blue-500 pl-4">
-                    <h3 className="font-semibold text-gray-900">{sponsor.name}</h3>
-                    <p className="text-sm text-gray-600">{sponsor.relation}</p>
-                    {sponsor.income && (
-                      <p className="text-sm text-gray-600">Income: {sponsor.income}</p>
-                    )}
-                    {sponsor.bankBalance && (
-                      <p className="text-sm text-gray-600">Bank Balance: {sponsor.bankBalance}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
           )}
-        </div>
 
-        {/* Right Column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Documents */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-              <FileText className="w-5 h-5" />
-              Documents
-            </h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {student.documents.map((document) => (
-                <div key={document.id} className="border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-medium text-gray-900">{document.type}</h3>
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                      document.status === 'VERIFIED' ? 'bg-green-100 text-green-800' :
-                      document.status === 'UPLOADED' ? 'bg-blue-100 text-blue-800' :
-                      document.status === 'REJECTED' ? 'bg-red-100 text-red-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
-                      {document.status}
-                    </span>
-                  </div>
-                  
-                  {document.fileName && (
-                    <p className="text-sm text-gray-600 truncate">{document.fileName}</p>
-                  )}
-                  
-                  {document.notes && (
-                    <p className="text-sm text-gray-600 mt-1">{document.notes}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+          {student.applications.length > 0 &&
+            (activeSection === "all" || activeSection === "applications") && (
+              <div className="bg-white rounded-xl border border-gray-200/90 p-3.5 sm:p-5">
+                <h2 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <School className="w-4 h-4 text-indigo-600" />
+                  School Applications ({student.applications.length})
+                </h2>
 
-          {/* Applications */}
-          {student.applications.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                <School className="w-5 h-5" />
-                School Applications
-              </h2>
-              
-              <div className="space-y-4">
-                {student.applications.map((application) => (
-                  <div key={application.id} className="border border-gray-200 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-semibold text-gray-900">{application.school.name}</h3>
-                      {application.status && (
-                        <span className="inline-flex px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                          {application.status}
-                        </span>
+                <div className="space-y-2.5">
+                  {student.applications.map((application) => (
+                    <div
+                      key={application.id}
+                      className="border border-gray-200/80 rounded-lg p-3 bg-gray-50/50"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-gray-900 truncate">
+                          {application.school.name}
+                        </h3>
+                        {application.status && (
+                          <span className="inline-flex px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-semibold shrink-0">
+                            {application.status}
+                          </span>
+                        )}
+                      </div>
+
+                      {application.school.address && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          <MapPin className="w-3.5 h-3.5 inline mr-1" />
+                          {application.school.address}
+                        </p>
+                      )}
+
+                      {application.school.website && (
+                        <a
+                          href={application.school.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-xs font-medium text-indigo-600 hover:text-indigo-800 mt-1"
+                        >
+                          Visit Website →
+                        </a>
+                      )}
+
+                      {application.notes && (
+                        <p className="text-xs text-gray-600 mt-1.5">{application.notes}</p>
                       )}
                     </div>
-                    
-                    {application.school.address && (
-                      <p className="text-sm text-gray-600 mb-1">
-                        <MapPin className="w-4 h-4 inline mr-1" />
-                        {application.school.address}
-                      </p>
-                    )}
-                    
-                    {application.school.website && (
-                      <a
-                        href={application.school.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-blue-600 hover:text-blue-800"
-                      >
-                        Visit Website →
-                      </a>
-                    )}
-                    
-                    {application.notes && (
-                      <p className="text-sm text-gray-600 mt-2">{application.notes}</p>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
 

@@ -182,15 +182,15 @@ export default function ConsultanciesManagementPage() {
   }
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Consultancy Management</h1>
-        <p className="text-gray-600">Review and approve consultancy registrations</p>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div>
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Consultancy Management</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Review and approve consultancy registrations</p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      {/* Compact Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
             <Building className="w-8 h-8 text-blue-500" />

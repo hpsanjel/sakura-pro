@@ -58,7 +58,6 @@ export async function GET(request: NextRequest) {
 
     // If we had duplicates, log them and clean them up
     if (categories.length > uniqueCategories.length) {
-      console.log("🔍 Found duplicates, cleaning up...")
       
       // Group by name to find duplicates
       const categoriesByName: Record<string, typeof categories> = categories.reduce((groups, category) => {
@@ -78,7 +77,6 @@ export async function GET(request: NextRequest) {
           // Keep the first (oldest) category, delete the rest
           const [keepCategory, ...deleteCategories] = categoryList
           
-          console.log(`🧹 Cleaning up duplicates for "${categoryName}": keeping ${keepCategory.id}, deleting ${deleteCategories.map(c => c.id).join(', ')}`)
           
           // Update todos and templates to point to the kept category before deleting duplicates
           for (const deleteCategory of deleteCategories) {
@@ -113,9 +111,6 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log("🔍 Raw categories count:", categories.length)
-    console.log("🔍 Unique categories count:", uniqueCategories.length)
-    console.log("🔍 Category names:", categories.map(c => ({ id: c.id, name: c.name })))
 
     return NextResponse.json({ categories: uniqueCategories })
   } catch (error) {

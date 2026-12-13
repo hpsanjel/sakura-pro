@@ -24,7 +24,6 @@ export function useNotificationCount() {
       if (notificationsResponse.ok) {
         const notificationsData = await notificationsResponse.json();
         const unreadNotifications = notificationsData.unreadCount || 0;
-        console.log('Unread notifications count:', unreadNotifications);
         setNotificationCount(unreadNotifications);
       } else if (notificationsResponse.status !== 401) {
         console.error(`Notifications API error! status: ${notificationsResponse.status}`);

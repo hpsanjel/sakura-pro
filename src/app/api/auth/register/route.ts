@@ -31,14 +31,6 @@ export async function POST(request: NextRequest) {
     // 2. Send an email notification to the superadmin
     // 3. Create a pending consultancy record
     
-    console.log("New consultancy registration request:", {
-      name,
-      email,
-      phone,
-      address,
-      message,
-      timestamp: new Date().toISOString(),
-    });
 
     // You could also send an email to the superadmin here
     // Example: await sendNotificationEmail({ name, email, phone, address, message });

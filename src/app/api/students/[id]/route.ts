@@ -146,7 +146,6 @@ export async function PUT(
 
       // Log warnings if any
       if (validation.warnings.length > 0) {
-        console.log(`Visa status update warnings for student ${id}:`, validation.warnings)
       }
     }
 
@@ -226,7 +225,6 @@ export async function DELETE(
             const publicId = extractPublicIdFromUrl(doc.filePath!)
             if (publicId) {
               await deleteFromCloudinary(publicId)
-              console.log(`Deleted Cloudinary file: ${publicId}`)
             }
           } catch (error) {
             console.error(`Failed to delete Cloudinary file for ${doc.filePath}:`, error)

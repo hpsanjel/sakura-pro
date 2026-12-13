@@ -11,7 +11,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    console.log('Fetching unread count for user:', session.user.id)
     
     // Count unread notifications (status = SENT)
     const unreadCount = await prisma.notification.count({
@@ -21,7 +20,6 @@ export async function GET(request: NextRequest) {
       }
     })
     
-    console.log(`User ${session.user.id} has ${unreadCount} unread notifications`)
     
     return NextResponse.json({ unreadCount })
     

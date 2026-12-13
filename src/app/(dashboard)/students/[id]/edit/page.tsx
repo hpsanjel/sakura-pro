@@ -427,19 +427,19 @@ export default function EditStudentPage() {
       <div className="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
           {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
+          <div className="mb-5">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Edit Student</h1>
-                <p className="mt-2 text-gray-600">
+                <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Edit Student</h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-500">
                   Update student information and manage class enrollments
                 </p>
               </div>
               <Link
                 href={`/students/${studentId}`}
-                className="text-gray-600 hover:text-gray-700"
+                className="text-xs sm:text-sm text-gray-600 hover:text-gray-900 shrink-0"
               >
-                ← Back to Student
+                ← Back
               </Link>
             </div>
           </div>

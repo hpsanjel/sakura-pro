@@ -149,14 +149,14 @@ export default function ClassDetailsPage({ params }: { params: Promise<{ id: str
             Back to Classes
           </Link>
           
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-4">
-                <div className={`w-16 h-16 rounded-xl flex items-center justify-center`} style={{ backgroundColor: config.color }}>
-                  <Icon className="w-8 h-8 text-white" />
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: config.color }}>
+                  <Icon className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900 mb-2">{classDetails.name}</h1>
+                  <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mb-1">{classDetails.name}</h1>
                   <div className="flex items-center gap-3">
                     <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium`} style={{ backgroundColor: config.color, color: "white" }}>
                       {config.label}

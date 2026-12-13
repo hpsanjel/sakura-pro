@@ -73,44 +73,35 @@ export default function NotificationCenter() {
 
   const markAsRead = async (notificationId: string) => {
     try {
-      console.log('Attempting to mark notification as read:', notificationId)
       const response = await fetch(`/api/notifications/${notificationId}`, {
         method: 'PUT'
       })
 
-      console.log('Response status:', response.status)
-      console.log('Response ok:', response.ok)
 
       if (response.ok) {
         const data = await response.json()
-        console.log('Response data:', data)
         
         // Update local state immediately
         setNotifications(prev => {
-          console.log('Previous notifications:', prev)
           const updated = prev.map(n => 
             n.id === notificationId 
               ? { ...n, status: NotificationStatus.READ, readAt: new Date().toISOString() }
               : n
           )
-          console.log('Updated notifications:', updated)
           return updated
         })
         
         setUnreadCount(prev => {
           const newCount = Math.max(0, prev - 1)
-          console.log('Updated unread count from', prev, 'to', newCount)
           return newCount
         })
         
         // Also refresh the data from server to ensure consistency
         setTimeout(() => {
-          console.log('Refreshing notifications from server...')
           fetchNotifications()
           fetchUnreadCount()
         }, 500)
         
-        console.log('Successfully marked as read and updated state')
       } else {
         const errorText = await response.text()
         console.error('Failed to mark as read. Status:', response.status)
@@ -243,89 +234,82 @@ export default function NotificationCenter() {
   const filteredNotifications = getFilteredNotifications()
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-white mb-2">Notification Center</h1>
-              <p className="text-lg text-white/80">
-                Manage your notifications and stay updated
-                {unreadCount > 0 && (
-                  <span className="ml-2 text-yellow-300">({unreadCount} unread)</span>
-                )}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              {unreadCount > 0 && (
-                <Button
-                  onClick={markAllAsRead}
-                  className="bg-white/20 hover:bg-white/30 text-white border border-white/30"
-                >
-                  <Check className="w-4 h-4 mr-2" />
-                  Mark All as Read
-                </Button>
-              )}
-            </div>
-          </div>
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-3.5 sm:space-y-4">
+      {/* Minimalist Header Strip */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+            Notifications
+          </h1>
+          {unreadCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold shrink-0">
+              {unreadCount} unread
+            </span>
+          )}
         </div>
+        {unreadCount > 0 && (
+          <Button
+            onClick={markAllAsRead}
+            size="sm"
+            variant="outline"
+            className="text-xs h-8 shrink-0"
+          >
+            <Check className="w-3.5 h-3.5 mr-1.5" />
+            Mark all read
+          </Button>
+        )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Search and Filters */}
-        <div className="mb-8 flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
-            <input
-              type="text"
-              className="w-full pl-12 pr-4 py-3.5 bg-white/90 backdrop-blur-lg border border-white/30 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-              placeholder="Search notifications by title or message..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div>
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <input
+          type="text"
+          className="w-full h-9 pl-9 pr-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          placeholder="Search notifications..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
 
+      <div>
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3 bg-white/90 backdrop-blur-lg border border-white/30">
-            <TabsTrigger value="all" className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-3 bg-white border border-gray-200/80">
+            <TabsTrigger value="all" className="flex items-center gap-1.5 text-xs sm:text-sm">
               All
               <Badge variant="secondary">{notifications.length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="unread" className="flex items-center gap-2">
+            <TabsTrigger value="unread" className="flex items-center gap-1.5 text-xs sm:text-sm">
               Unread
               <Badge variant="secondary">{notifications.filter(n => n.status === NotificationStatus.SENT).length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="read" className="flex items-center gap-2">
+            <TabsTrigger value="read" className="flex items-center gap-1.5 text-xs sm:text-sm">
               Read
               <Badge variant="secondary">{notifications.filter(n => n.status === NotificationStatus.READ).length}</Badge>
             </TabsTrigger>
           </TabsList>
 
           {/* All Notifications Tab */}
-          <TabsContent value="all" className="mt-6">
+          <TabsContent value="all" className="mt-4">
             {filteredNotifications.length === 0 ? (
-              <div className="text-center py-20 px-6 bg-white/95 backdrop-blur-lg rounded-2xl border border-white/20">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white">
-                  <Bell className="w-10 h-10" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">No notifications found</h2>
-                <p className="text-gray-600">
+              <div className="text-center py-12 px-4 bg-white rounded-xl border border-gray-200/80">
+                <Bell className="w-8 h-8 text-gray-300 mx-auto mb-2.5" />
+                <h2 className="text-sm font-semibold text-gray-900 mb-1">No notifications found</h2>
+                <p className="text-xs text-gray-500">
                   {searchQuery ? 'Try adjusting your search terms' : 'Notifications will appear here when you have updates'}
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-2.5">
                 {filteredNotifications.map(notification => (
                   <Card 
                     key={notification.id} 
-                    className={`transition-all hover:shadow-lg border-0 bg-white/95 backdrop-blur-lg ${
-                      notification.status === NotificationStatus.SENT ? 'ring-2 ring-blue-100' : ''
+                    className={`transition-all border border-gray-200/80 shadow-2xs bg-white ${
+                      notification.status === NotificationStatus.SENT ? 'ring-1 ring-indigo-200 bg-indigo-50/20' : ''
                     }`}
                   >
-                    <CardContent className="p-6">
+                    <CardContent className="p-3.5 sm:p-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-4 flex-1">
                           <div className="mt-1">

@@ -23,6 +23,7 @@ import {
   X,
   File,
   Image,
+  ArrowLeft,
   FileText
 } from 'lucide-react';
 import { useUnreadCount } from '@/hooks/useUnreadCount';
@@ -324,32 +325,75 @@ export default function MessagesPage() {
   const unreadCount = messages.filter(m => !m.isRead && m.isToMe).length;
 
   return (
-    <div className="flex h-full bg-white">
-      {/* Sidebar */}
-      <div className="w-64 border-r border-gray-200 bg-gray-50">
-        <div className="p-4">
+    <div className="flex flex-col md:flex-row min-h-[calc(100dvh-8rem)] lg:h-[calc(100vh-3.5rem)] bg-white">
+      {/* Mobile Top Folder & Compose Strip */}
+      <div className="md:hidden border-b border-gray-200 bg-white px-3 py-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {[
+            { key: 'received', label: 'Inbox', count: unreadCount },
+            { key: 'sent', label: 'Sent', count: 0 },
+            { key: 'archived', label: 'Archived', count: 0 },
+          ].map((folder) => (
+            <button
+              key={folder.key}
+              type="button"
+              onClick={() => {
+                setActiveTab(folder.key as 'received' | 'sent' | 'archived');
+                setSelectedMessage(null);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                activeTab === folder.key
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-gray-100 text-gray-700'
+              }`}
+            >
+              <span>{folder.label}</span>
+              {folder.count > 0 && (
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                  activeTab === folder.key ? 'bg-white text-indigo-600' : 'bg-indigo-600 text-white'
+                }`}>
+                  {folder.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={openNewMessage}
+          className="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>Compose</span>
+        </button>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <div className="hidden md:flex md:flex-col w-56 lg:w-64 border-r border-gray-200 bg-gray-50 shrink-0">
+        <div className="p-3.5">
           <button
             onClick={openNewMessage}
-            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+            className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2.5 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-sm"
           >
-            <Mail className="w-5 h-5" />
-            <span className="font-medium">Compose</span>
+            <Mail className="w-4 h-4" />
+            <span>Compose</span>
           </button>
         </div>
 
-        <nav className="px-2">
+        <nav className="px-2 space-y-1">
           <button
             onClick={() => setActiveTab('received')}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'received' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+              activeTab === 'received' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100'
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5" />
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4" />
               <span>Inbox</span>
             </div>
             {unreadCount > 0 && (
-              <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded-full">
+              <span className="bg-indigo-600 text-white text-xs px-2 py-0.5 rounded-full">
                 {unreadCount}
               </span>
             )}
@@ -357,24 +401,24 @@ export default function MessagesPage() {
 
           <button
             onClick={() => setActiveTab('sent')}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'sent' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+              activeTab === 'sent' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100'
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Send className="w-5 h-5" />
+            <div className="flex items-center gap-2.5">
+              <Send className="w-4 h-4" />
               <span>Sent</span>
             </div>
           </button>
 
           <button
             onClick={() => setActiveTab('archived')}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'archived' ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
+            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+              activeTab === 'archived' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100'
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Archive className="w-5 h-5" />
+            <div className="flex items-center gap-2.5">
+              <Archive className="w-4 h-4" />
               <span>Archived</span>
             </div>
           </button>
@@ -382,21 +426,23 @@ export default function MessagesPage() {
       </div>
 
       {/* Message List */}
-      <div className="w-96 border-r border-gray-200">
-        <div className="p-4 border-b border-gray-200">
+      <div className={`w-full md:w-80 lg:w-96 border-r border-gray-200 flex-col shrink-0 ${
+        selectedMessage ? 'hidden md:flex' : 'flex'
+      }`}>
+        <div className="p-3 border-b border-gray-200">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
               placeholder="Search messages..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full h-9 pl-9 pr-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
 
-        <div className="overflow-y-auto h-full">
+        <div className="overflow-y-auto flex-1">
           {loading ? (
             <div className="p-4 text-center text-gray-500">Loading messages...</div>
           ) : messages.length === 0 ? (
@@ -475,12 +521,22 @@ export default function MessagesPage() {
       </div>
 
       {/* Message Content */}
-      <div className="flex-1 flex flex-col">
+      <div className={`flex-1 flex-col min-w-0 ${
+        selectedMessage ? 'flex' : 'hidden md:flex'
+      }`}>
         {selectedMessage ? (
           <>
-            <div className="p-4 border-b border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-semibold text-gray-900">{selectedMessage.subject}</h2>
+            <div className="p-3.5 sm:p-4 border-b border-gray-200">
+              <button
+                type="button"
+                onClick={() => setSelectedMessage(null)}
+                className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 mb-2"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to list</span>
+              </button>
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <h2 className="text-base sm:text-xl font-semibold text-gray-900 break-words">{selectedMessage.subject}</h2>
                 <div className="flex items-center gap-2">
                   <button 
                     onClick={handleReply}

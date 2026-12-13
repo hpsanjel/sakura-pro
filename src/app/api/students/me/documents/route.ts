@@ -10,18 +10,14 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions)
 
     if (!session) {
-      console.log("No session found in API call")
       return NextResponse.json({ error: "Unauthorized - No session" }, { status: 401 })
     }
 
     if (session.user.role !== "STUDENT") {
-      console.log("Non-student role trying to access student API:", session.user.role)
       return NextResponse.json({ error: "Forbidden - Students only" }, { status: 403 })
     }
 
     // Debug: Log session data
-    console.log("Session data:", JSON.stringify(session, null, 2))
-    console.log("User ID from session:", session.user.id)
 
     // Find student record linked to this user
     let student = await prisma.student.findFirst({
@@ -32,7 +28,6 @@ export async function GET(request: NextRequest) {
 
     // Fallback: Try finding by email if userId lookup fails
     if (!student && session.user.email) {
-      console.log("Trying fallback lookup by email:", session.user.email)
       student = await prisma.student.findFirst({
         where: {
           email: session.user.email
@@ -45,11 +40,9 @@ export async function GET(request: NextRequest) {
           where: { id: student.id },
           data: { userId: session.user.id }
         })
-        console.log("Updated student record with userId")
       }
     }
 
-    console.log("Found student:", student)
 
     if (!student) {
       return NextResponse.json({ error: "Student record not found" }, { status: 404 })
@@ -85,7 +78,6 @@ export async function GET(request: NextRequest) {
                      !existingTypes.every(type => expectedTypes.includes(type))
 
     if (needsFix || documents.length !== expectedTypes.length) {
-      console.log("Auto-fixing student documents...")
       
       // Delete existing documents
       await prisma.document.deleteMany({
@@ -112,7 +104,6 @@ export async function GET(request: NextRequest) {
         })
       )
       
-      console.log(`Created ${documents.length} documents for student ${student.name}`)
     }
 
     return NextResponse.json(documents)
@@ -171,13 +162,8 @@ export async function POST(request: NextRequest) {
     const notes = formData.get("notes") as string | null
 
     // Debug logging
-    console.log("Upload request received:")
-    console.log("- File:", file ? `${file.name} (${file.type}, ${file.size} bytes)` : "No file")
-    console.log("- Type:", type)
-    console.log("- Notes:", notes)
 
     if (!file || !type) {
-      console.log("Validation failed: missing file or type")
       return NextResponse.json(
         { error: "File and document type are required" },
         { status: 400 }
@@ -189,14 +175,8 @@ export async function POST(request: NextRequest) {
     const allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf']
     const fileExtension = file.name.toLowerCase().split('.').pop()
     
-    console.log("File validation:")
-    console.log("- File type:", file.type)
-    console.log("- File extension:", fileExtension)
-    console.log("- Allowed types:", allowedTypes)
-    console.log("- Allowed extensions:", allowedExtensions)
     
     if (!allowedTypes.includes(file.type) || !allowedExtensions.includes(fileExtension || '')) {
-      console.log("Validation failed: invalid file type or extension")
       return NextResponse.json(
         { error: "Only JPEG, PNG and PDF files are allowed" },
         { status: 400 }

@@ -242,7 +242,6 @@ export async function POST(request: NextRequest) {
         if (existingCategory) {
           // Use existing category with same name
           category = existingCategory
-          console.log(`✅ Using existing category: ${templateCategory.name}`)
         } else {
           // Create the category in the database
           category = await prisma.todoCategory.create({
@@ -256,7 +255,6 @@ export async function POST(request: NextRequest) {
               consultancyId,
             },
           })
-          console.log(`✅ Auto-created category: ${templateCategory.name}`)
         }
       } else {
         // If it's not a template category, create a default one
@@ -269,7 +267,6 @@ export async function POST(request: NextRequest) {
             consultancyId,
           },
         })
-        console.log(`✅ Auto-created custom category: ${validatedData.categoryId}`)
       }
     }
 

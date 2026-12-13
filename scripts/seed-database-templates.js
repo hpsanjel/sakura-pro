@@ -254,18 +254,15 @@ const DATABASE_TEMPLATES = [
 ];
 
 async function seedDatabaseTemplates() {
-  console.log("🌱 Starting to seed database templates...");
 
   try {
     // Get the first consultancy
     let consultancy = await prisma.consultancy.findFirst();
     
     if (!consultancy) {
-      console.log("⚠️ No consultancy found. Please create a consultancy first.");
       return;
     }
 
-    console.log(`📋 Using consultancy: ${consultancy.name}`);
 
     // Get all categories for this consultancy
     const categories = await prisma.todoCategory.findMany({
@@ -274,7 +271,6 @@ async function seedDatabaseTemplates() {
       }
     });
 
-    console.log(`📊 Found ${categories.length} categories`);
 
     // Create templates for each category
     let createdTemplates = 0;
@@ -298,7 +294,6 @@ async function seedDatabaseTemplates() {
       });
 
       if (existingTemplate) {
-        console.log(`⚠️ Template already exists: ${templateData.title}`);
         continue;
       }
 
@@ -320,12 +315,9 @@ async function seedDatabaseTemplates() {
         }
       });
 
-      console.log(`✅ Created template: ${template.title} (Category: ${category.name})`);
       createdTemplates++;
     }
 
-    console.log(`🎉 Template seeding completed!`);
-    console.log(`📊 Created ${createdTemplates} new templates`);
 
     // Show summary
     const totalTemplates = await prisma.todoTemplate.count({
@@ -344,12 +336,10 @@ async function seedDatabaseTemplates() {
       }
     });
 
-    console.log(`📈 Final template count: ${totalTemplates}`);
     
     // Show templates per category
     for (const category of categories) {
       const templateCount = templatesByCategory.find(t => t.categoryId === category.id)?._count.id || 0;
-      console.log(`   - ${category.name}: ${templateCount} templates`);
     }
 
   } catch (error) {
@@ -363,7 +353,6 @@ async function seedDatabaseTemplates() {
 // Run the seeding function
 seedDatabaseTemplates()
   .then(() => {
-    console.log("✨ Template seeding completed!");
     process.exit(0);
   })
   .catch((error) => {

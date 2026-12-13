@@ -21,34 +21,26 @@ const createClassSchema = z.object({
 // GET - Fetch teacher's classes
 export async function GET(request: NextRequest) {
   try {
-    console.log('=== TEACHER GET CLASSES START ===')
     const session = await getServerSession(authOptions)
-    console.log('Session:', session?.user?.id, session?.user?.role)
     
     if (!session) {
-      console.log('ERROR: No session')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // Only TEACHER can view their classes
     if (session.user.role !== 'TEACHER') {
-      console.log('ERROR: Not a teacher, role:', session.user.role)
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     // Get teacher record to get the correct teacherId
-    console.log('Looking up teacher for userId:', session.user.id)
     const teacher = await prisma.teacher.findUnique({
       where: { userId: session.user.id },
     })
 
     if (!teacher) {
-      console.log('ERROR: Teacher profile not found for userId:', session.user.id)
       return NextResponse.json({ error: "Teacher profile not found" }, { status: 404 })
     }
 
-    console.log('Found teacher with ID:', teacher.id)
-    console.log('Fetching classes for teacherId:', teacher.id)
 
     const classes = await prisma.japaneseClass.findMany({
       where: {
@@ -85,8 +77,6 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    console.log('Found classes:', classes.length)
-    console.log('=== TEACHER GET CLASSES END ===')
 
     return NextResponse.json(classes)
   } catch (error) {
@@ -102,39 +92,29 @@ export async function GET(request: NextRequest) {
 // POST - Create a new class
 export async function POST(request: NextRequest) {
   try {
-    console.log('=== TEACHER CREATE CLASS START ===')
     const session = await getServerSession(authOptions)
-    console.log('Session:', session?.user?.id, session?.user?.role)
     
     if (!session) {
-      console.log('ERROR: No session')
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // Only TEACHER can create classes
     if (session.user.role !== 'TEACHER') {
-      console.log('ERROR: Not a teacher, role:', session.user.role)
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     const body = await request.json()
-    console.log('Request body:', body)
     const validatedData = createClassSchema.parse(body)
-    console.log('Validated data:', validatedData)
 
     // Get teacher record
-    console.log('Looking up teacher for userId:', session.user.id)
     const teacher = await prisma.teacher.findUnique({
       where: { userId: session.user.id },
     })
 
-    console.log('Teacher found:', teacher ? 'YES' : 'NO')
     if (!teacher) {
-      console.log('ERROR: Teacher profile not found for userId:', session.user.id)
       return NextResponse.json({ error: "Teacher profile not found" }, { status: 404 })
     }
 
-    console.log('Creating class with teacherId:', teacher.id)
     const newClass = await prisma.japaneseClass.create({
       data: {
         name: validatedData.name,
@@ -158,13 +138,10 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    console.log('Class created successfully:', newClass.id)
-    console.log('=== TEACHER CREATE CLASS SUCCESS ===')
 
     return NextResponse.json(newClass, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.log('Validation error:', error.issues)
       return NextResponse.json(
         { error: "Validation failed", details: error.issues },
         { status: 400 }

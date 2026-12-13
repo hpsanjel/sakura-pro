@@ -77,12 +77,10 @@ export async function PUT(
     }
 
     const body = await request.json()
-    console.log("PUT application request body:", body)
     
     let validatedData
     try {
       validatedData = updateApplicationSchema.parse(body)
-      console.log("Validated data:", validatedData)
     } catch (validationError) {
       console.error("Validation error:", validationError)
       if (validationError instanceof z.ZodError) {
@@ -139,8 +137,6 @@ export async function PUT(
       }
     })
 
-    console.log("Updated application:", application)
-    console.log("ResponseNotes field value:", application.responseNotes)
 
     return NextResponse.json(application)
   } catch (error) {

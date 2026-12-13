@@ -128,31 +128,26 @@ export default function StudentProgressPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">My Progress</h1>
-              <p className="text-blue-100 mb-4">Track your Japanese language learning journey</p>
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                  <Award className="w-4 h-4" />
-                  <span className="text-sm">{studentData?.enrollments.length || 0} Classes</span>
-                </div>
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                  <BarChart3 className="w-4 h-4" />
-                  <span className="text-sm">{totalAssessments} Assessments</span>
-                </div>
-                {latestOverallScore && (
-                  <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                    <Target className="w-4 h-4" />
-                    <span className="text-sm">Latest: {latestOverallScore}%</span>
-                  </div>
-                )}
-              </div>
-            </div>
+    <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      <div>
+        {/* Minimalist Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h1 className="text-lg sm:text-2xl font-bold text-gray-900">My Progress</h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Track your Japanese language learning journey</p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+              {studentData?.enrollments.length || 0} Classes
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+              {totalAssessments} Assessments
+            </span>
+            {latestOverallScore && (
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                Latest: {latestOverallScore}%
+              </span>
+            )}
           </div>
         </div>
 

@@ -211,14 +211,12 @@ export default function DocumentsPage() {
       if (!response.ok) throw new Error('Failed to upload document')
       
       const result = await response.json()
-      console.log('✅ Document uploaded successfully:', result.fileName || 'Unknown file')
       
       setShowUploadModal(false)
       setUploadFormData({ documentType: "", file: null, notes: "" })
       
       // Update local state immediately for better UX
       if (selectedStudent && result) {
-        console.log("Updating local state for uploaded document:", result.id)
         
         // Update students list
         setStudents(prevStudents => 
@@ -312,7 +310,6 @@ export default function DocumentsPage() {
       }
       
       // Use a more subtle notification instead of alert
-      console.log(`✅ Document ${actionText}`)
       // You could replace this with a toast notification in the future
       
       // Close preview modal if open
@@ -323,14 +320,11 @@ export default function DocumentsPage() {
       }
       
       // Update local state immediately for better UX
-      console.log("Updating local state for document:", documentId, "to status:", action)
-      console.log("Current students count:", students.length)
       
       setStudents(prevStudents => {
         const updatedStudents = prevStudents.map(student => {
           const documentInStudent = student.documents.find(doc => doc.id === documentId)
           if (documentInStudent) {
-            console.log("Found document in student:", student.name, "current status:", documentInStudent.status)
             let newStatus: Document['status'] = documentInStudent.status
             let newVerifiedAt: string | undefined = documentInStudent.verifiedAt
             let newVerifiedBy: string | undefined = documentInStudent.verifiedBy
@@ -361,7 +355,6 @@ export default function DocumentsPage() {
               newRejectionReason = undefined
             }
             
-            console.log("Setting new status:", newStatus, "for document:", documentId)
             const updatedStudent = {
               ...student,
               documents: student.documents.map(doc => 
@@ -389,7 +382,6 @@ export default function DocumentsPage() {
           return student
         })
         
-        console.log("State updated. New students count:", updatedStudents.length)
         return updatedStudents
       })
       
@@ -447,10 +439,10 @@ export default function DocumentsPage() {
   // Student View
   if (session.user?.role === 'STUDENT') {
     return (
-      <div className="p-6">
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-          <h1 className="text-3xl font-bold mb-2">My Documents</h1>
-          <p className="text-blue-100 mb-6">
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">My Documents</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             Upload and track your required documents
           </p>
         </div>
@@ -498,9 +490,9 @@ export default function DocumentsPage() {
                     </div>
                   </div>
                   
-                  <div className="p-6">
-                    <div className="overflow-hidden">
-                      <table className="w-full">
+                  <div className="p-3 sm:p-5">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[540px]">
                         <thead>
                           <tr className="border-b border-gray-200">
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Document Type</th>
@@ -735,25 +727,27 @@ export default function DocumentsPage() {
 
   // Counselor/Admin/Staff View
   return (
-    <div className="p-6">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <h1 className="text-3xl font-bold mb-2">Documents Review</h1>
-        <p className="text-blue-100 mb-6">
-          Review and manage student documents
-        </p>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-white">
-            <Clock className="w-4 h-4" />
-            <span className="font-medium">
-              Awaiting Review: {students.reduce((acc, student) => 
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Documents Review</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Review and manage student documents
+          </p>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 rounded-full text-xs font-medium text-amber-800">
+            <Clock className="w-3.5 h-3.5" />
+            <span>
+              Awaiting: {students.reduce((acc, student) => 
                 acc + student.documents.filter(doc => doc.status === 'UPLOADED').length, 0
               )}
             </span>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-white">
-            <CheckCircle2 className="w-4 h-4" />
-            <span className="font-medium">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs font-medium text-emerald-800">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>
               Approved: {students.reduce((acc, student) => 
                 acc + student.documents.filter(doc => doc.status === 'VERIFIED').length, 0
               )}
@@ -937,8 +931,8 @@ export default function DocumentsPage() {
               </button>
             </div>
             
-            <div className="overflow-hidden">
-                      <table className="w-full">
+            <div className="overflow-x-auto">
+                      <table className="w-full min-w-[540px]">
                         <thead>
                           <tr className="border-b border-gray-200">
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">Document Type</th>

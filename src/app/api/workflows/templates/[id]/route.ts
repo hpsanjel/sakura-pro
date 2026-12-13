@@ -33,7 +33,6 @@ export async function PUT(
     // Clone the request to avoid body stream issues
     const clonedRequest = request.clone()
     const body = await clonedRequest.json()
-    console.log('Received update body for template', id, ':', body)
     
     const updateTemplateSchema = z.object({
       name: z.string().min(1, 'Template name is required').optional(),
@@ -51,14 +50,12 @@ export async function PUT(
     })
 
     const validatedData = updateTemplateSchema.parse(body)
-    console.log('Validated update data:', validatedData)
 
     const template = await prisma.reminderTemplate.update({
       where: { id },
       data: validatedData
     })
 
-    console.log('Template updated successfully:', template)
     return NextResponse.json(template)
   } catch (error) {
     if (error instanceof z.ZodError) {

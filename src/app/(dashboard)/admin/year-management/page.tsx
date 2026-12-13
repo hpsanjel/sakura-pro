@@ -123,25 +123,27 @@ export default function YearManagementPage() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <div className="max-w-7xl mx-auto">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-          <h1 className="text-3xl font-bold mb-2">
-            Year Management
-          </h1>
-          <p className="text-blue-100 mb-4">
-            Manage and track data by academic year
-          </p>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-              <Calendar className="w-4 h-4" />
-              <span className="text-sm">Current Year: {selectedYear}</span>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-              <Building className="w-4 h-4" />
-              <span className="text-sm">{consultancy?.name || "Loading..."}</span>
-            </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      <div>
+        {/* Minimalist Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h1 className="text-lg sm:text-2xl font-bold text-gray-900">
+              Year Management
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+              Manage and track data by academic year
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+              <Calendar className="w-3.5 h-3.5" />
+              Year: {selectedYear}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-medium">
+              <Building className="w-3.5 h-3.5" />
+              {consultancy?.name || "Loading..."}
+            </span>
           </div>
         </div>
 

@@ -88,6 +88,7 @@ export async function GET(request: NextRequest) {
           select: {
             id: true,
             title: true,
+            type: true,
             amount: true,
             paidAmount: true,
             student: {

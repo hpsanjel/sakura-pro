@@ -666,18 +666,15 @@ const TODO_TEMPLATES = [
 ];
 
 async function seedTodoTemplates() {
-  console.log("🌱 Starting to seed todo templates...");
 
   try {
     // Get the first consultancy
     let consultancy = await prisma.consultancy.findFirst();
     
     if (!consultancy) {
-      console.log("⚠️ No consultancy found. Please create a consultancy first.");
       return;
     }
 
-    console.log(`📋 Using consultancy: ${consultancy.name}`);
 
     // Create categories
     const createdCategories = [];
@@ -697,7 +694,6 @@ async function seedTodoTemplates() {
           where: { id: existingCategory.id },
           data: categoryData
         });
-        console.log(`🔄 Updated category: ${category.name}`);
       } else {
         // Create new category
         category = await prisma.todoCategory.create({
@@ -706,7 +702,6 @@ async function seedTodoTemplates() {
             consultancyId: consultancy.id
           }
         });
-        console.log(`✅ Created category: ${category.name}`);
       }
       createdCategories.push(category);
     }
@@ -735,18 +730,13 @@ async function seedTodoTemplates() {
           isActive: true
         }
       });
-      console.log(`✅ Created template: ${template.title}`);
     }
 
-    console.log("🎉 Todo templates seeded successfully!");
     
     // Print summary
     const totalCategories = await prisma.todoCategory.count({ where: { consultancyId: consultancy.id } });
     const totalTemplates = await prisma.todoTemplate.count({ where: { consultancyId: consultancy.id } });
     
-    console.log(`📊 Summary:`);
-    console.log(`   - Categories: ${totalCategories}`);
-    console.log(`   - Templates: ${totalTemplates}`);
 
   } catch (error) {
     console.error("❌ Error seeding todo templates:", error);
@@ -759,7 +749,6 @@ async function seedTodoTemplates() {
 // Run the seeding function
 seedTodoTemplates()
   .then(() => {
-    console.log("✨ Seeding completed!");
     process.exit(0);
   })
   .catch((error) => {

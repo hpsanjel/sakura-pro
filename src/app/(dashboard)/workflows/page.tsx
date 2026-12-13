@@ -47,15 +47,12 @@ export default function WorkflowManagement() {
 
   const fetchTemplates = async () => {
     try {
-      console.log('Fetching templates...')
       const response = await fetch('/api/workflows/templates')
-      console.log('Templates response status:', response.status)
       
       if (response.ok) {
         let data
         try {
           data = await response.json()
-          console.log('Templates data:', data)
           setTemplates(data.templates || [])
         } catch (jsonError) {
           console.error('JSON parsing error in fetchTemplates:', jsonError)
@@ -106,7 +103,6 @@ export default function WorkflowManagement() {
       timingValue: formData.timingType !== 'IMMEDIATE' ? formData.timingValue : undefined
     }
     
-    console.log('Form data being submitted:', submissionData)
 
     try {
       const url = editingTemplate
@@ -115,7 +111,6 @@ export default function WorkflowManagement() {
       
       const method = editingTemplate ? 'PUT' : 'POST'
       
-      console.log('Making request to:', url, 'Method:', method)
       
       const response = await fetch(url, {
         method,
@@ -125,7 +120,6 @@ export default function WorkflowManagement() {
         body: JSON.stringify(submissionData)
       })
 
-      console.log('Response status:', response.status)
       
       let responseData
       try {
@@ -137,14 +131,12 @@ export default function WorkflowManagement() {
         return
       }
       
-      console.log('Response data:', responseData)
 
       if (response.ok) {
         await fetchTemplates()
         setShowCreateModal(false)
         setEditingTemplate(null)
         resetForm()
-        console.log('Template saved successfully!')
         alert('Template saved successfully!')
       } else {
         console.error('Error saving template:', responseData)
@@ -250,56 +242,51 @@ export default function WorkflowManagement() {
 
   return (
     <>
-      <div className="flex">
-        <main className="flex-1 min-h-[calc(100vh-64px)]">
-          <div className="max-w-7xl mx-auto px-6 py-8">
-            {/* Hero Section */}
-            <div className="flex items-center bg-gradient-to-r from-blue-500 to-purple-600 justify-between bg-white/10 backdrop-blur-lg rounded-2xl p-8 mb-8 border border-white/20 shadow-xl">
-              <div>
-                <h1 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-white to-gray-100 bg-clip-text text-transparent">
-                  Workflow Management
-                </h1>
-                <p className="text-lg text-white/80 mb-6">
-                  Manage automated reminders and notifications
-                </p>
-              </div>
-              <div className="flex items-center gap-4 flex-wrap">
-                <button
-                  onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center gap-3 px-6 py-3.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold rounded-xl hover:transform hover:-translate-y-0.5 transition-all duration-300 shadow-lg hover:shadow-xl relative overflow-hidden group"
-                >
-                  <Plus className="w-5 h-5" />
-                  Create Template
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-500"></div>
-                </button>
-              </div>
-            </div>
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+        {/* Minimalist Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+              Workflows
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+              Automated reminders and notifications
+            </p>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Template</span>
+          </button>
+        </div>
 
-            {/* Search and Filters */}
-            <div className="flex gap-4 mb-6 flex-wrap">
-              <div className="flex-1 min-w-[300px] relative border border-gray-200 rounded-xl">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
-                <input
-                  type="text"
-                  className="w-full pl-12 pr-4 py-3.5 bg-white/90 backdrop-blur-lg border border-white/30 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                  placeholder="Search templates..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-              <select 
-                className="px-5 py-3.5 bg-white/90 backdrop-blur-lg border border-white/30 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300 cursor-pointer"
-                value={selectedEvent || ''} 
-                onChange={(e) => setSelectedEvent(e.target.value as TriggerEvent | '')}
-              >
-                <option value="">All Events</option>
-                {Object.values(TriggerEvent).map(event => (
-                  <option key={event} value={event}>
-                    {getTriggerEventLabel(event)}
-                  </option>
-                ))}
-              </select>
-            </div>
+        {/* Search and Filters */}
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex-1 min-w-0 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              className="w-full h-9 pl-9 pr-3 bg-white border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Search templates..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <select 
+            className="h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            value={selectedEvent || ''} 
+            onChange={(e) => setSelectedEvent(e.target.value as TriggerEvent | '')}
+          >
+            <option value="">All Events</option>
+            {Object.values(TriggerEvent).map(event => (
+              <option key={event} value={event}>
+                {getTriggerEventLabel(event)}
+              </option>
+            ))}
+          </select>
+        </div>
 
             {/* Templates Grid */}
             {filteredTemplates.length === 0 ? (
@@ -407,25 +394,23 @@ export default function WorkflowManagement() {
                 ))}
               </div>
             )}
-          </div>
-        </main>
       </div>
 
       {/* Create/Edit Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-900">
+            <div className="p-4 sm:p-6 border-b border-gray-200">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 {editingTemplate ? 'Edit Reminder Template' : 'Create Reminder Template'}
               </h2>
-              <p className="text-gray-600 mt-1">
+              <p className="text-xs sm:text-sm text-gray-600 mt-1">
                 Configure automated reminders and notifications
               </p>
             </div>
-            <div className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 sm:p-6">
+              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Template Name</label>
                     <input

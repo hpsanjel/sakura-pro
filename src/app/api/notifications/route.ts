@@ -17,7 +17,6 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '20')
     const unreadOnly = searchParams.get('unreadOnly') === 'true'
 
-    console.log('Fetching notifications for user:', session.user.id, 'unreadOnly:', unreadOnly)
     
     // Build where clause
     const where: any = {

@@ -76,47 +76,27 @@ export default function SchoolsPage() {
   }
 
   return (
-    <>
-      
-      <div className="flex">
-
-        <main className="flex-1  min-h-[calc(100vh-64px)]">
-          <div className="max-w-7xl mx-auto px-6 py-8">
-            {/* Hero Section */}
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-              <div className="flex items-center justify-between gap-6">
-                <div>
-                  <h1 className="text-3xl font-bold mb-2">
-                    Partner Schools
-                  </h1>
-                  <p className="text-blue-100 mb-4">
-                    {session?.user.role === "ADMIN" 
-                      ? "Manage partner schools and their information"
-                      : "View partner schools information"
-                    }
-                  </p>
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                      <Building className="w-4 h-4" />
-                      <span className="text-sm">{schools.length} Schools</span>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                      <Users className="w-4 h-4" />
-                      <span className="text-sm">{schools.reduce((acc, school) => acc + school._count.applications, 0)} Applications</span>
-                    </div>
-                  </div>
-                </div>
-                {session?.user.role === "ADMIN" && (
-                  <Link
-                    href="/schools/add"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl hover:transform hover:-translate-y-0.5 transition-all duration-300 shadow-lg hover:shadow-xl"
-                  >
-                    <Plus className="w-5 h-5" />
-                    Add School
-                  </Link>
-                )}
-              </div>
-            </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+            Partner Schools
+          </h1>
+          <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold shrink-0">
+            {schools.length}
+          </span>
+        </div>
+        {session?.user.role === "ADMIN" && (
+          <Link
+            href="/schools/add"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add School</span>
+          </Link>
+        )}
+      </div>
 
             {/* Error Alert */}
             {error && (
@@ -221,9 +201,6 @@ export default function SchoolsPage() {
                 ))}
               </div>
             )}
-          </div>
-        </main>
-      </div>
-    </>
+    </div>
   )
 }

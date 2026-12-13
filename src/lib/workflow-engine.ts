@@ -24,7 +24,6 @@ export class WorkflowEngine {
     })
 
     if (existingTemplates.length === 0) {
-      console.log('Initializing default reminder templates for consultancy:', consultancyId)
       
       for (const templateData of defaultReminderTemplates) {
         await this.prisma.reminderTemplate.create({
@@ -36,7 +35,6 @@ export class WorkflowEngine {
         })
       }
       
-      console.log(`Created ${defaultReminderTemplates.length} default reminder templates`)
     }
   }
 
@@ -46,7 +44,6 @@ export class WorkflowEngine {
     userId?: string
     [key: string]: any
   }) {
-    console.log(`Triggering event: ${event} for consultancy: ${data.consultancyId}`)
     
     // Find active reminder templates for this event
     const templates = await this.prisma.reminderTemplate.findMany({
@@ -57,7 +54,6 @@ export class WorkflowEngine {
       }
     })
 
-    console.log(`Found ${templates.length} templates for event: ${event}`)
 
     for (const template of templates) {
       // Check trigger conditions if any
@@ -81,7 +77,6 @@ export class WorkflowEngine {
         }
       })
 
-      console.log(`Created workflow execution: ${execution.id}, scheduled: ${scheduledAt}`)
 
       // If immediate, execute right away
       if (scheduledAt <= new Date()) {
@@ -189,7 +184,6 @@ export class WorkflowEngine {
   }
 
   async executeWorkflow(executionId: string) {
-    console.log(`Executing workflow: ${executionId}`)
     
     const execution = await this.prisma.workflowExecution.findUnique({
       where: { id: executionId },
@@ -262,7 +256,6 @@ export class WorkflowEngine {
         }
       })
 
-      console.log(`Workflow execution ${executionId} completed successfully`)
 
     } catch (error) {
       console.error(`Error executing workflow ${executionId}:`, error)
@@ -282,7 +275,6 @@ export class WorkflowEngine {
           }
         })
         
-        console.log(`Workflow execution ${executionId} scheduled for retry ${retryCount} at ${nextRetryAt}`)
       } else {
         await this.prisma.workflowExecution.update({
           where: { id: executionId },
@@ -399,7 +391,6 @@ export class WorkflowEngine {
       }
     })
 
-    console.log(`Created notification ${notification.id} for recipient ${recipient.id}`)
 
     // Send notifications through different channels
     for (const channel of template.channels) {
@@ -469,7 +460,6 @@ export class WorkflowEngine {
               }
 
               await transporter.sendMail(mailOptions)
-              console.log(`✅ Real email sent to ${recipient.email}:`, notification.title)
               
               await this.prisma.notification.update({
                 where: { id: notification.id },
@@ -500,7 +490,6 @@ export class WorkflowEngine {
 
         case 'SMS':
           // SMS sending would be implemented here
-          console.log(`SMS notification sent to ${recipient.phone}:`, notification.title)
           await this.prisma.notification.update({
             where: { id: notification.id },
             data: {
@@ -512,7 +501,6 @@ export class WorkflowEngine {
 
         case 'WHATSAPP':
           // WhatsApp sending would be implemented here
-          console.log(`WhatsApp notification sent to ${recipient.phone}:`, notification.title)
           await this.prisma.notification.update({
             where: { id: notification.id },
             data: {
@@ -524,7 +512,6 @@ export class WorkflowEngine {
 
         case 'PUSH_NOTIFICATION':
           // Push notification would be implemented here
-          console.log(`Push notification sent to ${recipient.id}:`, notification.title)
           await this.prisma.notification.update({
             where: { id: notification.id },
             data: {
@@ -549,7 +536,6 @@ export class WorkflowEngine {
   }
 
   async processScheduledWorkflows() {
-    console.log('Processing scheduled workflows...')
     
     const scheduledExecutions = await this.prisma.workflowExecution.findMany({
       where: {
@@ -564,7 +550,6 @@ export class WorkflowEngine {
       }
     })
 
-    console.log(`Found ${scheduledExecutions.length} scheduled executions to process`)
 
     for (const execution of scheduledExecutions) {
       await this.executeWorkflow(execution.id)
@@ -580,7 +565,6 @@ export class WorkflowEngine {
       }
     })
 
-    console.log(`Found ${retryingExecutions.length} retrying executions to process`)
 
     for (const execution of retryingExecutions) {
       await this.executeWorkflow(execution.id)

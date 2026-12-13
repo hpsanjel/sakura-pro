@@ -292,72 +292,52 @@ export default function StudentTodosPage() {
   const overdueTodos = todos.filter(todo => isTodoOverdue(todo)).length
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">My To-Do List</h1>
-            <p className="text-blue-100">Track your journey to study in Japan</p>
-          </div>
-          <div className="flex gap-3">
-            <div className="text-center">
-              <div className="text-2xl font-bold">{completedTodos}</div>
-              <div className="text-sm text-blue-100">Completed</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{pendingTodos}</div>
-              <div className="text-sm text-blue-100">Pending</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{overdueTodos}</div>
-              <div className="text-sm text-blue-100">Overdue</div>
-            </div>
-          </div>
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">My To-Do List</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Track your journey to study in Japan</p>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <ListTodo className="w-8 h-8 text-blue-500" />
-            <span className="text-2xl font-bold text-gray-900">{todos.length}</span>
+      {/* Compact 2x2 KPI Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Total Tasks</span>
+            <ListTodo className="w-4 h-4 text-blue-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Total Tasks</h3>
-          <p className="text-sm text-gray-500">All your to-do items</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">{todos.length}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <CheckCircle2 className="w-8 h-8 text-green-500" />
-            <span className="text-2xl font-bold text-gray-900">{completedTodos}</span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Completed</span>
+            <CheckCircle2 className="w-4 h-4 text-green-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Completed</h3>
-          <p className="text-sm text-gray-500">Tasks you've finished</p>
+          <span className="text-lg sm:text-2xl font-bold text-emerald-600">{completedTodos}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <Clock className="w-8 h-8 text-orange-500" />
-            <span className="text-2xl font-bold text-gray-900">{inProgressTodos}</span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">In Progress</span>
+            <Clock className="w-4 h-4 text-orange-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">In Progress</h3>
-          <p className="text-sm text-gray-500">Tasks you're working on</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">{inProgressTodos}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <AlertTriangle className="w-8 h-8 text-red-500" />
-            <span className="text-2xl font-bold text-gray-900">{overdueTodos}</span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Overdue</span>
+            <AlertTriangle className="w-4 h-4 text-red-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Overdue</h3>
-          <p className="text-sm text-gray-500">Tasks that need attention</p>
+          <span className="text-lg sm:text-2xl font-bold text-rose-600">{overdueTodos}</span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -22,8 +22,51 @@
   }
 }
 
+html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Minimalist mobile spacing & hero compression across dashboard pages */
+@media (max-width: 639px) {
+  .pwa-main > div.p-6,
+  .pwa-main > div.p-8 {
+    padding: 0.875rem;
+  }
+
+  .pwa-main div[class*="bg-gradient-to-r"][class*="p-8"],
+  .pwa-main div[class*="bg-gradient-to-r"][class*="p-6"] {
+    padding: 0.875rem 1rem;
+    margin-bottom: 0.875rem;
+    border-radius: 0.875rem;
+  }
+
+  .pwa-main div[class*="bg-gradient-to-r"] h1 {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    margin-bottom: 0.25rem;
+  }
+
+  .pwa-main div[class*="bg-gradient-to-r"] p {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+  }
 }

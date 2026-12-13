@@ -172,7 +172,6 @@ export default function CreateTodoModal({ isOpen, onClose, onSuccess, students, 
       // Check if all requests were successful
       const hasErrors = results.some(response => !response.ok)
       if (hasErrors) {
-        console.log("Some tasks failed to create")
         throw new Error("Failed to create some tasks")
       }
 

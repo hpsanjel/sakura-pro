@@ -171,34 +171,20 @@ export default function EditSchoolPage() {
   }
 
   return (
-    <>
-      <style>{`
-        /* ── Layout for Sidebar ── */
-        .db-main    { margin-left: 260px; min-height: calc(100vh - 64px); }
-        .db-inner   { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
-      `}</style>
-      
-      <div style={{ display: "flex" }}>
-
-        <main className="db-main">
-          <div className="db-inner" style={{ maxWidth: "800px" }}>
-            {/* Header */}
-            <div className="mb-8">
-              <div className="flex items-center">
-                <Link
-                  href={`/schools/${params.id}`}
-                  className="text-gray-600 hover:text-gray-700 mr-4"
-                >
-                  ← Back to School
-                </Link>
-                <div>
-                  <h1 className="text-3xl font-bold text-gray-900">Edit Partner School</h1>
-                  <p className="mt-2 text-gray-600">
-                    Update school information and details
-                  </p>
-                </div>
-              </div>
-            </div>
+    <div className="max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div>
+        <Link
+          href={`/schools/${params.id}`}
+          className="inline-flex items-center text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 mb-2"
+        >
+          ← Back to School
+        </Link>
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Edit Partner School</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          Update school information and details
+        </p>
+      </div>
 
             {/* Alerts */}
             {submitError && (
@@ -289,9 +275,6 @@ export default function EditSchoolPage() {
                 </div>
               </form>
             </div>
-          </div>
-        </main>
-      </div>
-    </>
+    </div>
   )
 }

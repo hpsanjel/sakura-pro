@@ -31,7 +31,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log(`Setting up password for ${tokenData.role}: ${tokenData.email}`)
 
     // Hash the new password
     const hashedPassword = await bcrypt.hash(password, 12)
@@ -56,13 +55,11 @@ export async function POST(request: NextRequest) {
     } else if (tokenData.role === 'ADMIN') {
       // For consultancy admins, we might want to mark that they've completed setup
       // This could be used for tracking purposes
-      console.log(`Admin ${tokenData.email} has completed password setup`)
     }
 
     // Consume the token so it can't be used again
     await consumeSetupToken(token)
 
-    console.log(`Password updated successfully for: ${tokenData.email}`)
 
     return NextResponse.json({
       message: "Password set successfully",

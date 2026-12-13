@@ -132,7 +132,6 @@ export default function ApplicationUpdateModal({
           : null
       }
 
-      console.log("Sending application update:", updateData)
 
       const response = await fetch(`/api/applications/${application.id}`, {
         method: "PUT",
@@ -142,16 +141,13 @@ export default function ApplicationUpdateModal({
         body: JSON.stringify(updateData),
       })
 
-      console.log("Response status:", response.status)
       
       if (!response.ok) {
         const errorData = await response.json()
-        console.log("Error response:", errorData)
         throw new Error(errorData.error || "Failed to update application")
       }
 
       const data = await response.json()
-      console.log("Success response:", data)
       
       // If application was accepted, check if we can update student status
       if (newStatus === "ACCEPTED") {
@@ -186,13 +182,11 @@ export default function ApplicationUpdateModal({
           })
           
           if (updateResponse.ok) {
-            console.log("Student visa status updated to COE_APPLIED")
           } else {
             console.error("Failed to update student visa status")
           }
         } else if (hasAllRejected && applications.length > 0) {
           // All applications rejected - suggest next steps but don't change visa status
-          console.log("All applications rejected - student may need to apply to more schools")
         }
       }
     } catch (error) {

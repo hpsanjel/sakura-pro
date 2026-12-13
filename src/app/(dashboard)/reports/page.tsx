@@ -87,17 +87,14 @@ export default function ReportsPage() {
       if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
         const statsData = await statsRes.value.json()
         setStats(statsData)
-        console.log('Stats data:', statsData) // Debug log
       }
       
       if (visaRes.status === 'fulfilled' && visaRes.value.ok) {
         const visaData = await visaRes.value.json()
         setVisaStatusData(visaData)
-        console.log('Visa status data:', visaData) // Debug log
         
         // Calculate total from visa status data for comparison
         const visaTotal = visaData.reduce((sum: number, item: any) => sum + item.count, 0)
-        console.log('Visa status total:', visaTotal) // Debug log
       }
       
       if (languageRes.status === 'fulfilled' && languageRes.value.ok) {
@@ -155,34 +152,31 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-            {/* Hero Section */}
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-              <h1 className="text-3xl font-bold mb-2">
-                Reports & Analytics
-              </h1>
-              <p className="text-blue-100 mb-4">
-                Comprehensive overview of your consultancy's performance and insights
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                  <span className="text-sm">Real-time Analytics</span>
-                </div>
-              </div>
-            </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">
+            Reports &amp; Analytics
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Consultancy performance and visa insights
+          </p>
+        </div>
+        <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+          Real-time Analytics
+        </span>
+      </div>
 
-            {/* Alerts */}
-            {error && (
-              <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                {error}
-              </div>
-            )}
+      {/* Alerts */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-sm">
+          {error}
+        </div>
+      )}
 
-            {/* Quick Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      {/* Quick Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               <div className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0 bg-indigo-100 rounded-lg p-3">

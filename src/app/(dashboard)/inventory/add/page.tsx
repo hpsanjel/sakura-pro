@@ -192,20 +192,18 @@ export default function AddInventoryPage() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <Link
-            href="/inventory"
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Back to Inventory
-          </Link>
-        </div>
-        <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 text-white">
-          <h1 className="text-3xl font-bold mb-2">Add Inventory Item</h1>
-          <p className="text-blue-100">Add a new item to your inventory management system</p>
+      {/* Minimalist Header */}
+      <div className="mb-4">
+        <Link
+          href="/inventory"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-gray-600 hover:text-gray-900 mb-2 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Inventory
+        </Link>
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">Add Inventory Item</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Add a new item to your inventory management system</p>
         </div>
       </div>
 

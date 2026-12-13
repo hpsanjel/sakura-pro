@@ -27,8 +27,6 @@ export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     
-    console.log("Schools API called with role:", session?.user?.role)
-    console.log("Consultancy ID:", session?.user?.consultancyId)
     
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -42,7 +40,6 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const isPartner = searchParams.get('isPartner')
     
-    console.log("Is partner filter:", isPartner)
 
     const where: any = {
       consultancyId: session.user.consultancyId,
@@ -52,7 +49,6 @@ export async function GET(request: NextRequest) {
       where.isPartner = true
     }
     
-    console.log("Where clause:", where)
 
     const schools = await prisma.school.findMany({
       where,
@@ -68,8 +64,6 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    console.log("Found schools:", schools.length)
-    console.log("School names:", schools.map(s => s.name))
 
     return NextResponse.json(schools)
   } catch (error) {
@@ -86,24 +80,19 @@ export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
     
-    console.log("POST /api/schools - Session:", session?.user?.role, session?.user?.consultancyId)
     
     if (!session) {
-      console.log("No session found")
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     // Only ADMIN can create schools
     if (session.user.role !== "ADMIN") {
-      console.log("User not ADMIN:", session.user.role)
       return NextResponse.json({ error: "Forbidden - Only ADMIN can create schools" }, { status: 403 })
     }
 
     const body = await request.json()
-    console.log("Request body:", body)
     
     const validatedData = createSchoolSchema.parse(body)
-    console.log("Validated data:", validatedData)
 
     // Check if school with same name already exists for this consultancy
     const existingSchool = await prisma.school.findFirst({
@@ -114,20 +103,12 @@ export async function POST(request: NextRequest) {
     })
 
     if (existingSchool) {
-      console.log("School already exists:", existingSchool.name)
       return NextResponse.json(
         { error: "A school with this name already exists" },
         { status: 400 }
       )
     }
 
-    console.log("Creating school with data:", {
-      name: validatedData.name,
-      address: validatedData.address || null,
-      website: validatedData.website || null,
-      isPartner: validatedData.isPartner || false,
-      consultancyId: session.user.consultancyId,
-    })
 
     // Create the school
     const school = await prisma.school.create({
@@ -147,13 +128,11 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    console.log("School created successfully:", school)
     return NextResponse.json(school, { status: 201 })
   } catch (error) {
     console.error("Error creating school:", error)
     
     if (error instanceof z.ZodError) {
-      console.log("Validation error:", error.issues)
       return NextResponse.json(
         { error: "Validation failed", details: error.issues },
         { status: 400 }

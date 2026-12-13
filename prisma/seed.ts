@@ -14,7 +14,6 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-	console.log("🌱 Starting database seeding...");
 
 	// Create system consultancy for superadmin
 	const systemConsultancy = await prisma.consultancy.upsert({
@@ -42,7 +41,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created superadmin user:", superadmin.email);
 
 	// Create demo consultancy
 	const consultancy = await prisma.consultancy.upsert({
@@ -57,7 +55,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created consultancy:", consultancy.name);
 
 	// Create admin user
 	const admin = await prisma.user.upsert({
@@ -72,7 +69,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created admin user:", admin.email);
 
 	// From here on, staff and student accounts are created by the consultancy
 	// admin rather than the superadmin, mirroring how the app's own
@@ -89,7 +85,6 @@ async function main() {
 		},
 	});
 
-	console.log(`✅ Admin (${admin.email}) created counselor user:`, counselor.email);
 
 	const teacherUser = await prisma.user.upsert({
 		where: { email: "teacher@fate.edu.np" },
@@ -103,7 +98,6 @@ async function main() {
 		},
 	});
 
-	console.log(`✅ Admin (${admin.email}) created teacher user:`, teacherUser.email);
 
 	const teacher = await prisma.teacher.upsert({
 		where: { userId: teacherUser.id },
@@ -119,7 +113,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created teacher profile for:", teacherUser.name);
 
 	const student = await prisma.user.upsert({
 		where: { email: "student@fate.edu.np" },
@@ -133,14 +126,13 @@ async function main() {
 		},
 	});
 
-	console.log(`✅ Admin (${admin.email}) created student user:`, student.email);
 
 	// Create sample students (actual student profiles)
 	const student1 = await prisma.student.upsert({
 		where: { passportNumber: "NP1234567" },
 		update: {},
 		create: {
-			name: "Student Sanjel",
+			name: "Hridaya Sanjel",
 			passportNumber: "NP1234567",
 			dateOfBirth: new Date("2000-05-15"),
 			phone: "+977-9841234567",
@@ -156,7 +148,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created sample student:", student1.name);
 
 	const student2 = await prisma.student.upsert({
 		where: { passportNumber: "NP7654321" },
@@ -175,7 +166,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created sample student:", student2.name);
 
 	// Create a sample school
 	const school = await prisma.school.upsert({
@@ -193,7 +183,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created sample school:", school.name);
 
 	// Create sample Japanese class
 	const japaneseClass = await prisma.japaneseClass.upsert({
@@ -235,7 +224,6 @@ async function main() {
 		},
 	});
 
-	console.log("✅ Created sample Japanese class:", japaneseClass.name);
 
 	// Enroll some students in the class
 	const studentsArray = [student1, student2];
@@ -256,17 +244,8 @@ async function main() {
 			},
 		});
 
-		console.log(`✅ Enrolled ${studentsArray[i].name} in ${japaneseClass.name}`);
 	}
 
-	console.log("🎉 Database seeding completed!");
-	console.log("");
-	console.log("Login credentials:");
-	console.log("SuperAdmin: superadmin@system.com / hed0nist");
-	console.log("Admin: admin@fate.edu.np / hed0nist");
-	console.log("Counselor: counselor@fate.edu.np / hed0nist");
-	console.log("Teacher: teacher@fate.edu.np / hed0nist");
-	console.log("Student: student@fate.edu.np / hed0nist");
 }
 
 main()

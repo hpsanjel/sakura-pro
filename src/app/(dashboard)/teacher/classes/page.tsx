@@ -85,22 +85,15 @@ export default function TeacherClassesPage() {
   }, [status, session, router])
 
   const fetchClasses = async () => {
-    console.log('=== FETCH CLASSES START ===')
     try {
       const res = await fetch("/api/teacher/classes")
-      console.log('Fetch classes response status:', res.status)
-      console.log('Fetch classes response ok:', res.ok)
       
       if (res.ok) {
         const data = await res.json()
-        console.log('Fetched classes data:', data)
-        console.log('Number of classes:', data.length)
         setClasses(data)
-        console.log('Classes state updated')
       } else {
         console.error('Failed to fetch classes:', res.status)
       }
-      console.log('=== FETCH CLASSES END ===')
     } catch (e) { 
       console.error("Error fetching classes:", e) 
     }
@@ -147,8 +140,6 @@ export default function TeacherClassesPage() {
 
   const handleWeeklyRoutineSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log('=== WEEKLY ROUTINE START ===')
-    console.log('Weekly routine data:', weeklyRoutineData)
     
     try {
       // Prepare schedules for enabled slots only
@@ -181,7 +172,6 @@ export default function TeacherClassesPage() {
         })
       })
 
-      console.log('Enabled schedules:', enabledSchedules)
 
       if (enabledSchedules.length === 0) {
         alert('Please select at least one time slot.')
@@ -198,7 +188,6 @@ export default function TeacherClassesPage() {
           schedules: [schedule]
         }
         
-        console.log('Creating class for slot:', schedule.dayOfWeek, schedule.startTime, classData)
         
         return fetch("/api/teacher/classes", {
           method: "POST",
@@ -207,10 +196,8 @@ export default function TeacherClassesPage() {
         })
       })
 
-      console.log('Creating', classPromises.length, 'classes...')
       
       const results = await Promise.all(classPromises)
-      console.log('All classes created:', results)
 
       // Check if all were successful
       const allSuccessful = results.every(res => res.ok)
@@ -235,7 +222,6 @@ export default function TeacherClassesPage() {
         })
         fetchClasses()
         alert(`Successfully created ${results.length} language classes!`)
-        console.log('=== WEEKLY ROUTINE SUCCESS ===')
       } else {
         console.error('Some classes failed to create')
         alert('Some classes failed to create. Please check console for details.')
@@ -269,39 +255,23 @@ export default function TeacherClassesPage() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">My Classes</h1>
-            <p className="text-blue-100 mb-4">Schedule, enrol students, and track progress</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <BookOpen className="w-4 h-4" />
-                <span className="text-sm">{classes.length} {classes.length === 1 ? "class" : "classes"}</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <Users className="w-4 h-4" />
-                <span className="text-sm">{totalStudents} students</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <Activity className="w-4 h-4" />
-                <span className="text-sm">{activeCount} active</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setShowWeeklyRoutineForm(v => !v)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:transform hover:-translate-y-0.5 transition-all duration-300 shadow-lg hover:shadow-xl"
-            >
-              <Calendar className="w-5 h-5" />
-              Create Language Class
-            </button>
-          </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">My Classes</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+            {classes.length} {classes.length === 1 ? "class" : "classes"} • {totalStudents} students • {activeCount} active
+          </p>
         </div>
+        <button
+          onClick={() => setShowWeeklyRoutineForm(v => !v)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+        >
+          <Calendar className="w-4 h-4" />
+          <span className="hidden xs:inline">New Class</span>
+          <span className="xs:hidden">Create</span>
+        </button>
       </div>
 
       {/* Search and Filters */}

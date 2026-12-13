@@ -10,22 +10,16 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    console.log('=== PUT /api/notifications/[id] START ===')
     
     const session = await getServerSession(authOptions)
-    console.log('Session:', session?.user?.id ? 'Authenticated' : 'Not authenticated')
     
     if (!session?.user?.id) {
-      console.log('ERROR: No session or user ID')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const { id } = await params
-    console.log('Notification ID:', id)
-    console.log('User ID:', session.user.id)
     
     // First verify the notification exists and belongs to the user
-    console.log('Looking up notification...')
     const notification = await prisma.notification.findFirst({
       where: {
         id,
@@ -33,17 +27,13 @@ export async function PUT(
       }
     })
 
-    console.log('Notification lookup result:', notification ? 'Found' : 'Not found')
 
     if (!notification) {
-      console.log('ERROR: Notification not found or does not belong to user')
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 })
     }
 
-    console.log('Found notification:', notification.id, 'status:', notification.status)
 
     // Update the notification directly
-    console.log('Updating notification...')
     const result = await prisma.notification.update({
       where: { id },
       data: {
@@ -53,8 +43,6 @@ export async function PUT(
       }
     })
 
-    console.log('Updated notification:', result)
-    console.log('=== PUT /api/notifications/[id] SUCCESS ===')
 
     return NextResponse.json({ message: 'Notification marked as read', result })
   } catch (error) {

@@ -171,46 +171,31 @@ export default function TeacherInterviewsPage() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Interview Management</h1>
-            <p className="text-blue-100 mb-4">Schedule and manage student interviews</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <Calendar className="w-4 h-4" />
-                <span className="text-sm">{interviews.length} Total</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <CheckCircle className="w-4 h-4" />
-                <span className="text-sm">{interviews.filter(i => i.status === 'COMPLETED').length} Completed</span>
-              </div>
-              <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                <Clock className="w-4 h-4" />
-                <span className="text-sm">{interviews.filter(i => i.status === 'SCHEDULED').length} Scheduled</span>
-              </div>
-            </div>
-          </div>
-          
-          <button
-            onClick={() => setShowCreateForm(!showCreateForm)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl hover:transform hover:-translate-y-0.5 transition-all duration-300 shadow-lg hover:shadow-xl"
-          >
-            {showCreateForm ? (
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">Interviews</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+            {interviews.length} Total • {interviews.filter(i => i.status === 'COMPLETED').length} Completed • {interviews.filter(i => i.status === 'SCHEDULED').length} Scheduled
+          </p>
+        </div>
+        <button
+          onClick={() => setShowCreateForm(!showCreateForm)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+        >
+          {showCreateForm ? (
+            <>
+              <XCircle className="w-4 h-4" />
+              <span>Cancel</span>
+            </>
+          ) : (
               <>
-                <XCircle className="w-5 h-5" />
-                Cancel
-              </>
-            ) : (
-              <>
-                <Plus className="w-5 h-5" />
-                Schedule Interview
+                <Plus className="w-4 h-4" />
+                <span>Schedule</span>
               </>
             )}
           </button>
-        </div>
       </div>
 
       {/* Stats Cards */}

@@ -36,7 +36,6 @@ export async function GET(request: NextRequest) {
       where.triggerEvent = triggerEvent
     }
 
-    console.log('Fetching templates with where clause:', where)
 
     const [templates, total] = await Promise.all([
       prisma.reminderTemplate.findMany({
@@ -48,7 +47,6 @@ export async function GET(request: NextRequest) {
       prisma.reminderTemplate.count({ where })
     ])
 
-    console.log('Found templates:', templates.length)
 
     const response = {
       templates,
@@ -60,7 +58,6 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log('Returning response:', response)
     return NextResponse.json(response)
   } catch (error) {
     console.error('Error fetching reminder templates:', error)
@@ -84,7 +81,6 @@ export async function POST(request: NextRequest) {
     // Clone the request to avoid body stream issues
     const clonedRequest = request.clone()
     const body = await clonedRequest.json()
-    console.log('Received request body:', body)
     
     const createTemplateSchema = z.object({
       name: z.string().min(1, 'Template name is required'),
@@ -101,7 +97,6 @@ export async function POST(request: NextRequest) {
     })
 
     const validatedData = createTemplateSchema.parse(body)
-    console.log('Validated data:', validatedData)
 
     const template = await prisma.reminderTemplate.create({
       data: {
@@ -110,7 +105,6 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    console.log('Template created successfully:', template)
     return NextResponse.json(template, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {

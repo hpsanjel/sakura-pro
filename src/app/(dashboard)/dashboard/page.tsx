@@ -117,60 +117,60 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6">
-      {/* Hero Section */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <h1 className="text-3xl font-bold mb-2">
-          Welcome back, {firstName}
-        </h1>
-        <p className="text-blue-100 mb-4">
-          {roleDescriptions[user.role] || "Welcome to your dashboard"}
-        </p>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-            <Clock className="w-4 h-4" />
-            <span className="text-sm">{formatDateTime(currentDateTime)}</span>
-          </div>
+    <div className="p-3.5 sm:p-6 max-w-7xl mx-auto">
+      {/* Minimalist Header Strip */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold leading-snug">
+            Welcome back, {firstName}
+          </h1>
+          <p className="text-blue-100 text-xs sm:text-sm">
+            {roleDescriptions[user.role] || "Welcome to your dashboard"}
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm rounded-lg px-2.5 py-1.5 self-start sm:self-auto">
+          <Clock className="w-3.5 h-3.5 shrink-0" />
+          <span className="text-xs">{formatDateTime(currentDateTime)}</span>
         </div>
       </div>
 
       {/* Stats Grid */}
       {user.role === "STUDENT" ? null : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between mb-4">
-            <Users className="w-8 h-8 text-blue-500" />
-            <span className="text-2xl font-bold text-gray-900">{stats.totalStudents}</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-gray-200/80">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-medium text-gray-500">Total Students</span>
+            <Users className="w-4 h-4 text-blue-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Total Students</h3>
-          <p className="text-gray-500 text-sm">Active enrollments</p>
+          <div className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalStudents}</div>
+          <p className="text-gray-400 text-[11px] mt-0.5">Active enrollments</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between mb-4">
-            <Building className="w-8 h-8 text-green-500" />
-            <span className="text-2xl font-bold text-gray-900">{stats.totalSchools}</span>
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-gray-200/80">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-medium text-gray-500">Partner Schools</span>
+            <Building className="w-4 h-4 text-green-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Partner Schools</h3>
-          <p className="text-gray-500 text-sm">Educational institutions</p>
+          <div className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalSchools}</div>
+          <p className="text-gray-400 text-[11px] mt-0.5">Institutions</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between mb-4">
-            <FileText className="w-8 h-8 text-purple-500" />
-            <span className="text-2xl font-bold text-gray-900">{stats.activeApplications}</span>
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-gray-200/80">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-medium text-gray-500">Applications</span>
+            <FileText className="w-4 h-4 text-purple-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Active Applications</h3>
-          <p className="text-gray-500 text-sm">In progress</p>
+          <div className="text-xl sm:text-2xl font-bold text-gray-900">{stats.activeApplications}</div>
+          <p className="text-gray-400 text-[11px] mt-0.5">In progress</p>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between mb-4">
-            <TrendingUp className="w-8 h-8 text-orange-500" />
-            <span className="text-2xl font-bold text-gray-900">{stats.activeStudents}</span>
+        <div className="bg-white rounded-xl p-3.5 sm:p-5 border border-gray-200/80">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-medium text-gray-500">Active Students</span>
+            <TrendingUp className="w-4 h-4 text-orange-500" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">Active Students</h3>
-          <p className="text-gray-500 text-sm">Currently enrolled</p>
+          <div className="text-xl sm:text-2xl font-bold text-gray-900">{stats.activeStudents}</div>
+          <p className="text-gray-400 text-[11px] mt-0.5">Currently enrolled</p>
         </div>
       </div>
       )}

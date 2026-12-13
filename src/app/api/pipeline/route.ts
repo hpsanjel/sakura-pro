@@ -134,7 +134,6 @@ export async function GET(request: NextRequest) {
       else if (student.applications.length > 0 && 
                student.applications.every(app => app.status === "REJECTED")) {
         // Keep student in current status but this could be used for alerts
-        console.log(`Student ${student.name} has all applications rejected`)
       }
 
       // Add student to appropriate pipeline stage
@@ -205,7 +204,6 @@ export async function POST(request: NextRequest) {
 
     // Log warnings if any
     if (validation.warnings.length > 0) {
-      console.log(`Pipeline status update warnings for student ${validatedData.studentId}:`, validation.warnings)
     }
 
     // Update student visa status
@@ -226,7 +224,6 @@ export async function POST(request: NextRequest) {
     })
 
     // Log the status change (you could create a separate log table)
-    console.log(`Student ${updatedStudent.name} visa status updated to ${validatedData.visaStatus} by ${session.user.email}`)
 
     return NextResponse.json(updatedStudent)
   } catch (error) {

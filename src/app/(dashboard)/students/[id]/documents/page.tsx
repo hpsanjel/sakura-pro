@@ -302,10 +302,10 @@ export default function StudentDocumentsPage() {
           </Link>
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Documents - {student.name}
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mb-1">
+            Documents — {student.name}
           </h1>
-          <p className="text-gray-600">Passport: {student.passportNumber}</p>
+          <p className="text-xs sm:text-sm text-gray-500">Passport: {student.passportNumber}</p>
         </div>
       </div>
 

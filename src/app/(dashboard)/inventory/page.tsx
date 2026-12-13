@@ -219,71 +219,69 @@ export default function InventoryPage() {
   const canEdit = isAdmin || session?.user?.role === 'COUNSELOR'
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Inventory Management</h1>
-            <p className="text-blue-100">Track office furniture, equipment, and consultancy expenditures</p>
-          </div>
-          {canEdit && (
-            <Link
-              href="/inventory/add"
-              className="inline-flex items-center gap-2 bg-white text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-50 transition-colors font-medium"
-            >
-              <Plus className="w-5 h-5" />
-              Add Item
-            </Link>
-          )}
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+            Inventory
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+            Office furniture, equipment, and stock
+          </p>
         </div>
+        {canEdit && (
+          <Link
+            href="/inventory/add"
+            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Item</span>
+          </Link>
+        )}
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <Package className="w-8 h-8 text-blue-500" />
-            <span className="text-2xl font-bold text-gray-900">{inventory.length}</span>
+      {/* Compact 2x2 Summary Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Total Items</span>
+            <Package className="w-4 h-4 text-blue-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Total Items</h3>
-          <p className="text-sm text-gray-500">Unique inventory items</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">{inventory.length}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <TrendingUp className="w-8 h-8 text-green-500" />
-            <span className="text-2xl font-bold text-gray-900">{calculateTotalItems()}</span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Quantity</span>
+            <TrendingUp className="w-4 h-4 text-green-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Total Quantity</h3>
-          <p className="text-sm text-gray-500">All items combined</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">{calculateTotalItems()}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <DollarSign className="w-8 h-8 text-purple-500" />
-            <span className="text-2xl font-bold text-gray-900">
-              ${calculateTotalValue().toFixed(2)}
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Total Value</span>
+            <DollarSign className="w-4 h-4 text-purple-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Total Value</h3>
-          <p className="text-sm text-gray-500">Current inventory value</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">
+            ${calculateTotalValue().toFixed(2)}
+          </span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <AlertCircle className="w-8 h-8 text-orange-500" />
-            <span className="text-2xl font-bold text-gray-900">
-              {inventory.filter(item => item.status === "MAINTENANCE").length}
-            </span>
+        <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-medium text-gray-500">Maintenance</span>
+            <AlertCircle className="w-4 h-4 text-orange-500" />
           </div>
-          <h3 className="text-gray-600 font-medium">Maintenance</h3>
-          <p className="text-sm text-gray-500">Items needing attention</p>
+          <span className="text-lg sm:text-2xl font-bold text-gray-900">
+            {inventory.filter(item => item.status === "MAINTENANCE").length}
+          </span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="bg-white rounded-xl border border-gray-200/80 p-3 sm:p-4">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />

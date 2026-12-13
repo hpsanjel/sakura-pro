@@ -118,7 +118,6 @@ export default function CounselorTodosPage() {
   
   // Debug students state changes
   useEffect(() => {
-    console.log("Students state changed:", students.length, students)
   }, [students])
   const [categories, setCategories] = useState<TodoCategory[]>([])
   const [loading, setLoading] = useState(true)
@@ -137,10 +136,6 @@ export default function CounselorTodosPage() {
   const [editingTodo, setEditingTodo] = useState<StudentTodo | null>(null)
 
   useEffect(() => {
-    console.log("=== Session useEffect called ===")
-    console.log("Session status:", status)
-    console.log("Session user:", session?.user)
-    console.log("User role:", session?.user?.role)
     
     if (status === "unauthenticated") {
       router.push("/auth/signin")
@@ -148,7 +143,6 @@ export default function CounselorTodosPage() {
     }
 
     if (status === "authenticated" && ['ADMIN', 'COUNSELOR'].includes(session?.user?.role || '') && !categoriesInitialized) {
-      console.log("Fetching initial data...")
       Promise.all([
         fetchTodos(),
         fetchStudents(),
@@ -160,7 +154,6 @@ export default function CounselorTodosPage() {
   }, [status, session?.user?.role, router])
 
   useEffect(() => {
-    console.log("=== Filter useEffect called ===")
     if (status === "authenticated" && ['ADMIN', 'COUNSELOR'].includes(session?.user?.role || '')) {
       fetchTodos()
     }
@@ -198,29 +191,19 @@ export default function CounselorTodosPage() {
   }
 
   const fetchStudents = async () => {
-    console.log("=== fetchStudents called ===")
     try {
       // Use simple API call without parameters
-      console.log("Making API call to /api/students")
       const response = await fetch("/api/students")
-      console.log("Response status:", response.status)
-      console.log("Response ok:", response.ok)
       
       if (!response.ok) {
         const errorText = await response.text()
-        console.log("Error response:", errorText)
         throw new Error("Failed to fetch students")
       }
       
       const data = await response.json()
-      console.log("Students data:", data)
-      console.log("Data.students:", data.students)
-      console.log("Data directly:", data)
       // The API returns students directly, not under a students property
       const studentsData = data.students || data || []
-      console.log("Setting students to:", studentsData)
       setStudents(studentsData)
-      console.log("Students state updated")
     } catch (error) {
       console.error("Error fetching students:", error)
     }
@@ -228,7 +211,6 @@ export default function CounselorTodosPage() {
 
   const fetchCategories = async () => {
     try {
-      console.log("=== Fetching Categories ===")
       const response = await fetch("/api/student-todos/categories")
       if (!response.ok) {
         throw new Error("Failed to fetch categories")
@@ -236,15 +218,11 @@ export default function CounselorTodosPage() {
       
       const data = await response.json()
       let categories = data.categories || []
-      console.log("Initial categories count:", categories.length)
       
       // If no categories exist, create them from template categories
       if (categories.length === 0) {
-        console.log("No categories found, creating template categories...")
-        console.log("Template categories to create:", TASK_CATEGORIES.length)
         
         for (const templateCategory of TASK_CATEGORIES) {
-          console.log(`Creating category: ${templateCategory.name}`)
           const createResponse = await fetch("/api/student-todos/categories", {
             method: "POST",
             headers: {
@@ -261,7 +239,6 @@ export default function CounselorTodosPage() {
           
           if (createResponse.ok) {
             const createdCategory = await createResponse.json()
-            console.log(`✅ Created category: ${templateCategory.name} with ID: ${createdCategory.id}`)
           } else {
             const errorText = await createResponse.text()
             console.error(`❌ Failed to create category ${templateCategory.name}:`, errorText)
@@ -269,21 +246,16 @@ export default function CounselorTodosPage() {
         }
         
         // Fetch categories again after creating them
-        console.log("Fetching categories after creation...")
         const refetchResponse = await fetch("/api/student-todos/categories")
         if (refetchResponse.ok) {
           const refetchData = await refetchResponse.json()
           categories = refetchData.categories || []
-          console.log("✅ Refetched categories count:", categories.length)
-          console.log("✅ Final categories:", categories.map((c: any) => ({ id: c.id, name: c.name })))
         } else {
           console.error("❌ Failed to refetch categories")
         }
       } else {
-        console.log("✅ Using existing categories:", categories.map((c: any) => ({ id: c.id, name: c.name })))
       }
       
-      console.log("✅ Setting categories state with", categories.length, "categories")
       setCategories(categories)
     } catch (error) {
       console.error("❌ Error fetching categories:", error)
@@ -428,33 +400,32 @@ export default function CounselorTodosPage() {
   const overdueTodos = todos.filter(todo => isTodoOverdue(todo)).length
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl p-8 mb-8 text-white">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Student To-Do Management</h1>
-            <p className="text-purple-100">Manage and track student progress through personalized tasks</p>
-          </div>
-          <div className="flex gap-3">
-            <div className="text-center">
-              <div className="text-2xl font-bold">{students.length}</div>
-              <div className="text-sm text-purple-100">Students</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{totalTodos}</div>
-              <div className="text-sm text-purple-100">Total Tasks</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{Math.round((completedTodos / totalTodos) * 100) || 0}%</div>
-              <div className="text-sm text-purple-100">Completion Rate</div>
-            </div>
-          </div>
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+      {/* Minimalist Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-gray-900">
+            Student Task Manager
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Manage and track student progress through personalized tasks
+          </p>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            {students.length} Students
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold">
+            {totalTodos} Tasks
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+            {Math.round((completedTodos / totalTodos) * 100) || 0}% Done
+          </span>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-4 mb-8">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setShowCreateModal(true)}
           className="inline-flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
@@ -957,7 +928,6 @@ export default function CounselorTodosPage() {
       <CreateTodoModal
         isOpen={showCreateModal}
         onClose={() => {
-          console.log("Modal closing, students count:", students.length)
           setShowCreateModal(false)
         }}
         onSuccess={() => {

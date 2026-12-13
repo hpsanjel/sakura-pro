@@ -597,36 +597,24 @@ export default function EmployeesPage() {
 
   return (
     <>
-      <div className="p-6 bg-gray-50 min-h-screen">
-            {/* Hero Section */}
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-8 mb-8 text-white">
-              <div className="flex items-end justify-between gap-6 flex-wrap">
-                <div>
-                  <h1 className="text-3xl font-bold mb-2">
-                    Employees Management
-                  </h1>
-                  <p className="text-blue-100 mb-4">
-                    Manage employee profiles, documents, and payroll
-                  </p>
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                      <Users className="w-4 h-4" />
-                      <span className="text-sm">{stats.total} Total Employees</span>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                      <CheckCircle className="w-4 h-4" />
-                      <span className="text-sm">{stats.active} Active</span>
-                    </div>
-                    <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
-                      <Clock className="w-4 h-4" />
-                      <span className="text-sm">{stats.applicants} Applicants</span>
-                    </div>
-                  </div>
-                </div>
-                <button className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl hover:transform hover:-translate-y-0.5 transition-all duration-300 shadow-lg hover:shadow-xl" onClick={() => setShowModal(true)}>
-                  <Plus className="w-5 h-5" /> Hire Employee
-                </button>
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+            {/* Minimalist Header */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
+                  Employees
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">
+                  {stats.total} Total • {stats.active} Active • {stats.applicants} Applicants
+                </p>
               </div>
+              <button
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs sm:text-sm font-semibold rounded-xl shrink-0"
+                onClick={() => setShowModal(true)}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Hire Employee</span>
+              </button>
             </div>
 
             {/* Toolbar */}
